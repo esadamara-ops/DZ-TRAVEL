@@ -30,8 +30,6 @@ jobs:
           test -s icon-192.png && test -s icon-512.png
       - name: Configurer GitHub Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: Préparer les fichiers PWA
         uses: actions/upload-pages-artifact@v3
         with:

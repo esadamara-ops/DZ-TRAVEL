@@ -19,7 +19,7 @@ To install, open the site over HTTPS in Chrome or Samsung Internet, open the bro
 
 ## Deploy and update
 
-The workflow `.github/workflows/deploy-pages.yml` publishes the repository root on pushes to `main` and on manual runs. In repository settings, enable **Pages** with **GitHub Actions** as the build and deployment source if it is not already enabled. Once the deployment workflow succeeds, the public address is:
+The workflow `.github/workflows/deploy-pages.yml` publishes the repository root on pushes to `main` and on manual runs. One-time setup is required: in the repository's **Settings → Pages → Build and deployment**, select **GitHub Actions** as the source and save. Then, in **Actions → Publier DZ TRAVEL (PWA)**, run the workflow on `main` if the automatic run asks for approval. Once that run succeeds, the public address is:
 
 **https://esadamara-ops.github.io/DZ-TRAVEL/**
 
