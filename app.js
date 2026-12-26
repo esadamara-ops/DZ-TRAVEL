@@ -4,7 +4,6 @@ const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
 const NOMINATIM_URL = "https://nominatim.openstreetmap.org/search";
 const MAX_RESULTS = 70;
 const STORAGE = { favorites: "dztravel:favorites:v1", trip: "dztravel:trip:v1", notes: "dztravel:notes:v1", language: "dztravel:language:v1", nominatimTime: "dztravel:nominatim-time:v1", overpassTime: "dztravel:overpass-time:v1" };
-const EMBASSY_BBOX = "(18.9,-8.7,37.2,12.1)";
 const EMBASSY_COUNTRIES = [
   { code: "FR", names: { fr: "France", en: "France", ar: "فرنسا" }, aliases: ["france", "french", "française", "فرنسا"] },
   { code: "US", names: { fr: "États-Unis", en: "United States", ar: "الولايات المتحدة" }, aliases: ["united states", "u.s.", "usa", "american", "états-unis", "الولايات المتحدة"] },
@@ -66,14 +65,12 @@ const I18N = {
     officialSources: "Sites officiels :", navExplore: "Explorer", navMap: "Carte", navFavorites: "Favoris", navTrip: "Séjour", navAssistant: "Assistant",
     embassyNav: "Ambassades", embassyNavShort: "Ambass.",
     embassyEyebrow: "CONTACTS DIPLOMATIQUES", embassyTitle: "Ambassades et consulats en Algérie",
-    embassyIntro: "Choisissez un pays pour consulter les coordonnées cartographiées. Les téléphones ne sont affichés que lorsqu'ils figurent dans les données OpenStreetMap.",
+    embassyIntro: "Consultez les ambassades et consulats étrangers situés en Algérie. Seules les représentations trouvées dans les limites du pays sont affichées.",
     embassyFilterLabel: "Filtrer par pays", embassyAllCountries: "Tous les pays", loadEmbassies: "Charger les coordonnées",
     embassyInitial: "Appuyez sur « Charger les coordonnées » pour rechercher les ambassades et consulats répertoriés en Algérie.",
-    embassyNotLoaded: "Touchez « Charger les coordonnées » pour vérifier les représentations répertoriées.",
     embassyLoading: "Recherche des ambassades et consulats répertoriés en Algérie…",
     embassyNoResults: "Aucune fiche d'ambassade ou de consulat n'a été trouvée dans les données consultées.",
-    embassyNoCountry: "Aucune représentation trouvée pour ce pays dans les données OpenStreetMap consultées.",
-    embassyCount: "{count} coordonnées diplomatiques trouvées", embassyCoverage: "{represented} pays couverts sur {total}",
+    embassyCount: "{count} coordonnées diplomatiques trouvées en Algérie", embassyCoverage: "{represented} pays représentés sur {total}",
     embassyNoPhone: "Téléphone non renseigné dans OpenStreetMap",
     embassyCall: "Appeler {number}", embassyAddress: "Adresse renseignée : {address}",
     embassySource: "Source : OpenStreetMap. Les coordonnées sont contributives, peuvent être incomplètes et ne sont pas une confirmation officielle. Contactez le site officiel de la représentation pour vérifier le numéro avant d'appeler.",
@@ -154,14 +151,12 @@ const I18N = {
     officialSources: "Official websites:", navExplore: "Explore", navMap: "Map", navFavorites: "Saved", navTrip: "Trip", navAssistant: "Assistant",
     embassyNav: "Embassies", embassyNavShort: "Embassy",
     embassyEyebrow: "DIPLOMATIC CONTACTS", embassyTitle: "Embassies and consulates in Algeria",
-    embassyIntro: "Choose a country to view mapped contact details. Phone numbers are shown only when present in OpenStreetMap data.",
+    embassyIntro: "Browse foreign embassies and consulates located in Algeria. Only missions found within Algeria's boundaries are shown.",
     embassyFilterLabel: "Filter by country", embassyAllCountries: "All countries", loadEmbassies: "Load contacts",
     embassyInitial: "Select “Load contacts” to search for embassies and consulates mapped in Algeria.",
-    embassyNotLoaded: "Select “Load contacts” to check mapped representations.",
     embassyLoading: "Searching for embassies and consulates mapped in Algeria…",
     embassyNoResults: "No embassy or consulate records were found in the data queried.",
-    embassyNoCountry: "No representation for this country was found in the OpenStreetMap data queried.",
-    embassyCount: "{count} diplomatic records found", embassyCoverage: "{represented} of {total} countries represented",
+    embassyCount: "{count} diplomatic records found in Algeria", embassyCoverage: "{represented} of {total} countries represented",
     embassyNoPhone: "No phone listed in OpenStreetMap",
     embassyCall: "Call {number}", embassyAddress: "Listed address: {address}",
     embassySource: "Source: OpenStreetMap. These contributed details may be incomplete and are not official confirmation. Contact the mission's official website to verify a number before calling.",
@@ -242,14 +237,12 @@ const I18N = {
     officialSources: "المواقع الرسمية:", navExplore: "استكشف", navMap: "الخريطة", navFavorites: "المفضلة", navTrip: "الرحلة", navAssistant: "المساعد",
     embassyNav: "السفارات", embassyNavShort: "سفارات",
     embassyEyebrow: "جهات اتصال دبلوماسية", embassyTitle: "السفارات والقنصليات في الجزائر",
-    embassyIntro: "اختر دولة لعرض بيانات الاتصال المسجلة على الخريطة. لا تظهر أرقام الهاتف إلا إذا كانت موجودة في بيانات OpenStreetMap.",
+    embassyIntro: "تصفح سفارات وقنصليات الدول الأجنبية الموجودة في الجزائر. لا تظهر إلا البعثات الموجودة داخل حدود الجزائر.",
     embassyFilterLabel: "تصفية حسب الدولة", embassyAllCountries: "كل الدول", loadEmbassies: "تحميل بيانات الاتصال",
     embassyInitial: "اضغط على «تحميل بيانات الاتصال» للبحث عن السفارات والقنصليات المسجلة في الجزائر.",
-    embassyNotLoaded: "اضغط على «تحميل بيانات الاتصال» للتحقق من البعثات المسجلة.",
     embassyLoading: "جارٍ البحث عن السفارات والقنصليات المسجلة في الجزائر…",
     embassyNoResults: "لم يتم العثور على سجلات للسفارات أو القنصليات في البيانات التي تم البحث فيها.",
-    embassyNoCountry: "لم يتم العثور على بعثة لهذه الدولة في بيانات OpenStreetMap التي تم البحث فيها.",
-    embassyCount: "تم العثور على {count} من بيانات الاتصال الدبلوماسية", embassyCoverage: "تم العثور على بعثات لـ {represented} من أصل {total} دولة",
+    embassyCount: "تم العثور على {count} من بيانات الاتصال الدبلوماسية في الجزائر", embassyCoverage: "تمثيل {represented} دولة من أصل {total}",
     embassyNoPhone: "رقم الهاتف غير مسجل في OpenStreetMap",
     embassyCall: "اتصل بـ {number}", embassyAddress: "العنوان المسجل: {address}",
     embassySource: "المصدر: OpenStreetMap. هذه البيانات المساهم بها قد تكون غير مكتملة وليست تأكيداً رسمياً. تحقق من الرقم عبر الموقع الرسمي للبعثة قبل الاتصال.",
@@ -353,13 +346,16 @@ function updateEmbassyFilter() {
   allOption.value = "all";
   allOption.textContent = t("embassyAllCountries");
   select.append(allOption);
-  for (const country of EMBASSY_COUNTRIES) {
+  const availableCountries = embassyRecords === null
+    ? EMBASSY_COUNTRIES
+    : EMBASSY_COUNTRIES.filter(country => embassyRecords.some(record => record.country === country.code));
+  for (const country of availableCountries) {
     const option = document.createElement("option");
     option.value = country.code;
     option.textContent = `${countryFlag(country.code)} ${countryName(country)}`;
     select.append(option);
   }
-  select.value = EMBASSY_COUNTRIES.some(country => country.code === selected) ? selected : "all";
+  select.value = availableCountries.some(country => country.code === selected) ? selected : "all";
 }
 
 function applyLanguage() {
@@ -605,7 +601,7 @@ async function loadEmbassies() {
   status.textContent = t("embassyLoading");
   try {
     await respectServiceLimit("overpass");
-    const query = `[out:json][timeout:35];(nwr["amenity"="embassy"]${EMBASSY_BBOX};nwr["office"="diplomatic"]["diplomatic"~"^(embassy|consulate|consulate_general)$"]${EMBASSY_BBOX};);out tags center 500;`;
+    const query = `[out:json][timeout:35];area["ISO3166-1"="DZ"]["admin_level"="2"]->.algeria;(nwr["amenity"="embassy"](area.algeria);nwr["office"="diplomatic"]["diplomatic"~"^(embassy|consulate|consulate_general)$"](area.algeria););out tags center 500;`;
     const body = new URLSearchParams({ data: query });
     const result = await fetchJson(OVERPASS_URL, {
       method: "POST",
@@ -619,6 +615,7 @@ async function loadEmbassies() {
       if (embassy) unique.set(embassy.id, embassy);
     }
     embassyRecords = [...unique.values()];
+    updateEmbassyFilter();
     renderEmbassyDirectory();
     const represented = new Set(embassyRecords.map(item => item.country)).size;
     status.textContent = `${t("embassyCount", { count: embassyRecords.length })} · ${t("embassyCoverage", { represented, total: EMBASSY_COUNTRIES.length })} · ${new Date().toLocaleString(languageLocale(), { dateStyle: "short", timeStyle: "short" })}`;
@@ -633,10 +630,19 @@ async function loadEmbassies() {
 function renderEmbassyDirectory() {
   const target = document.querySelector("#embassy-results");
   const selected = document.querySelector("#embassy-filter").value;
-  const countries = selected === "all" ? EMBASSY_COUNTRIES : EMBASSY_COUNTRIES.filter(country => country.code === selected);
   target.replaceChildren();
+  if (embassyRecords === null) return;
+  const representedCountries = EMBASSY_COUNTRIES.filter(country => embassyRecords.some(record => record.country === country.code));
+  const countries = selected === "all" ? representedCountries : representedCountries.filter(country => country.code === selected);
+  if (!countries.length) {
+    const empty = document.createElement("p");
+    empty.className = "embassy-status";
+    empty.textContent = t("embassyNoResults");
+    target.append(empty);
+    return;
+  }
   for (const country of countries) {
-    const records = (embassyRecords || []).filter(item => item.country === country.code);
+    const records = embassyRecords.filter(item => item.country === country.code);
     const card = document.createElement("article");
     card.className = "embassy-country-card";
     const heading = document.createElement("div");
@@ -652,12 +658,6 @@ function renderEmbassyDirectory() {
     count.textContent = String(records.length);
     heading.append(flag, name, count);
     card.append(heading);
-    if (!records.length) {
-      const missing = document.createElement("p");
-      missing.className = "embassy-no-phone";
-      missing.textContent = embassyRecords ? t("embassyNoCountry") : t("embassyNotLoaded");
-      card.append(missing);
-    }
     for (const record of records) {
       const mission = document.createElement("section");
       mission.className = "embassy-mission";
