@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#123f32">
     <meta name="description" content="Explorez les lieux, services et destinations en Algérie avec DZ TRAVEL.">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://*.tile.openstreetmap.org https://commons.wikimedia.org https://upload.wikimedia.org; connect-src 'self' https://nominatim.openstreetmap.org https://overpass-api.de; frame-src 'self' https://www.openstreetmap.org; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://server.arcgisonline.com https://commons.wikimedia.org https://upload.wikimedia.org; connect-src 'self' https://nominatim.openstreetmap.org https://overpass-api.de https://commons.wikimedia.org; frame-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
     <title>DZ TRAVEL — Explorez l'Algérie</title>
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
@@ -84,6 +84,10 @@
 
       <section id="map-section" class="content-section map-section" hidden>
         <div class="section-heading"><div><p class="eyebrow" data-i18n="interactiveMap">CARTE INTERACTIVE</p><h2 data-i18n="aroundDestination">Autour de votre destination</h2></div><button id="list-toggle" class="text-button" type="button" data-i18n="backToPlaces">Retour aux lieux</button></div>
+        <div class="map-layer-controls" role="group" data-i18n-aria="mapControls" aria-label="Style du fond de carte">
+          <button class="map-layer-button active" type="button" data-map-style="street" aria-pressed="true" data-i18n="mapStreet">Plan</button>
+          <button class="map-layer-button" type="button" data-map-style="satellite" aria-pressed="false" data-i18n="mapSatellite">Satellite</button>
+        </div>
         <div id="map" role="application" aria-label="Carte interactive des lieux en Algérie"></div>
         <p class="source-note" data-i18n="mapSource">Carte et lieux : © OpenStreetMap contributors. Les données dépendent des contributions cartographiques disponibles.</p>
       </section>
