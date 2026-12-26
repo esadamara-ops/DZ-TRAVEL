@@ -31,6 +31,7 @@
         <button id="install-button" class="install-button" type="button" hidden data-i18n="install">Installer</button>
       </div>
     </header>
+    <p id="connection-status" class="connection-status" role="status" aria-live="polite" hidden></p>
 
     <main>
       <section class="hero">
@@ -73,6 +74,14 @@
           <button id="map-toggle" class="text-button" type="button"><span data-i18n="seeMap">Voir la carte</span> <span aria-hidden="true">↗</span></button>
         </div>
         <div id="results-meta" class="results-meta"></div>
+        <div id="results-filters" class="results-filters" hidden>
+          <label for="place-filter" data-i18n="filterResultsLabel">Affiner les résultats</label>
+          <select id="place-filter">
+            <option value="all" data-i18n="filterAll">Tous les lieux</option>
+            <option value="phone" data-i18n="filterPhone">Téléphone renseigné</option>
+            <option value="hours" data-i18n="filterHours">Horaires renseignés</option>
+          </select>
+        </div>
         <div id="results" class="places-grid">
           <article class="welcome-card">
             <span class="welcome-icon" aria-hidden="true">✳</span>

@@ -66,6 +66,9 @@ const I18N = {
     callNumber: "Appeler {number}", emergencySource: "Numéros couramment publiés pour l'Algérie. Vérifiez leur disponibilité auprès des services locaux. DZ TRAVEL ne remplace pas les services de secours.",
     emergencyNav: "Urgence", footerTagline: "Des données ouvertes, un voyage plus libre.", sources: "Sources",
     searchesViewed: "Recherches consultées le", footerCaveat: "Les horaires et informations ne sont affichés que lorsqu'ils sont présents dans la source. Vérifiez les détails auprès du lieu avant de vous déplacer.",
+    sourceEdited: "Dernière modification OSM : {date} (ce n'est pas une vérification récente).", reportMapIssue: "Signaler une erreur sur OpenStreetMap ↗",
+    filterResultsLabel: "Affiner les résultats", filterAll: "Tous les lieux", filterPhone: "Téléphone renseigné", filterHours: "Horaires renseignés",
+    filterNoMatches: "Aucun lieu ne correspond à ce filtre.", offlineNotice: "Hors connexion : favoris et séjour restent sur cet appareil. La recherche et les cartes nécessitent Internet.",
     footerPrivacy: "Votre position n'est utilisée qu'à votre demande. Aucun compte, traceur publicitaire ou publicité n'est activé.",
     loading: "Recherche des lieux disponibles à proximité…", searchingDestination: "Localisation de la destination…",
     resultOne: "lieu", resultMany: "lieux", resultsCount: "{count} {places} dans un rayon d'environ 12 km", searchedAt: "Consulté le {date}",
@@ -158,6 +161,9 @@ const I18N = {
     callNumber: "Call {number}", emergencySource: "Numbers commonly published for Algeria. Check availability with local services. DZ TRAVEL is not a substitute for emergency services.",
     emergencyNav: "Emergency", footerTagline: "Open data, freer travel.", sources: "Sources",
     searchesViewed: "Searches consulted on", footerCaveat: "Hours and details are shown only when present in the source. Confirm details with the place before travelling.",
+    sourceEdited: "Last OSM edit: {date} (this is not a recent verification).", reportMapIssue: "Report a map issue on OpenStreetMap ↗",
+    filterResultsLabel: "Refine results", filterAll: "All places", filterPhone: "Phone listed", filterHours: "Hours listed",
+    filterNoMatches: "No places match this filter.", offlineNotice: "Offline: favourites and trip stay on this device. Search and maps need an internet connection.",
     footerPrivacy: "Your location is used only when you request it. No account, ad tracker or advertising is enabled.",
     loading: "Searching for nearby places…", searchingDestination: "Locating destination…",
     resultOne: "place", resultMany: "places", resultsCount: "{count} {places} within about 12 km", searchedAt: "Consulted {date}",
@@ -250,6 +256,9 @@ const I18N = {
     callNumber: "اتصل بـ {number}", emergencySource: "أرقام متداولة في الجزائر. تحقق من توفرها لدى الخدمات المحلية. لا يغني DZ TRAVEL عن خدمات الطوارئ.",
     emergencyNav: "الطوارئ", footerTagline: "بيانات مفتوحة ورحلات أكثر حرية.", sources: "المصادر",
     searchesViewed: "تاريخ البحث", footerCaveat: "تُعرض أوقات العمل والتفاصيل عند توفرها في المصدر فقط. تحقق من المعلومات قبل التنقل.",
+    sourceEdited: "آخر تعديل في OSM: {date} (لا يعني ذلك التحقق من حداثة المعلومات).", reportMapIssue: "الإبلاغ عن خطأ في الخريطة عبر OpenStreetMap ↗",
+    filterResultsLabel: "تصفية النتائج", filterAll: "كل الأماكن", filterPhone: "رقم هاتف مسجل", filterHours: "أوقات عمل مسجلة",
+    filterNoMatches: "لا توجد أماكن تطابق هذا المرشح.", offlineNotice: "أنت غير متصل: تبقى المفضلة والرحلة على هذا الجهاز. يتطلب البحث والخرائط اتصالاً بالإنترنت.",
     footerPrivacy: "لا يُستخدم موقعك إلا بطلب منك. لا يوجد حساب أو تتبع إعلاني أو إعلانات.",
     loading: "جارٍ البحث عن الأماكن القريبة…", searchingDestination: "جارٍ تحديد الوجهة…",
     resultOne: "مكان", resultMany: "أماكن", resultsCount: "{count} {places} على بُعد نحو 12 كم", searchedAt: "تاريخ الاطلاع: {date}",
@@ -396,6 +405,11 @@ function applyLanguage() {
   document.documentElement.dir = currentLanguage === "ar" ? "rtl" : "ltr";
   document.title = t("appTitle");
   document.querySelector('meta[name="description"]').content = t("appDescription");
+  if (isOffline) {
+    const notice = document.querySelector("#connection-status");
+    notice.textContent = t("offlineNotice");
+    notice.hidden = false;
+  }
   document.querySelectorAll("[data-i18n]").forEach(node => {
     node.textContent = t(node.dataset.i18n);
   });
@@ -419,7 +433,7 @@ function applyLanguage() {
     const timestamp = new Date(updated.dataset.timestamp || Date.now());
     updated.textContent = timestamp.toLocaleString(languageLocale(), { dateStyle: "short", timeStyle: "short" });
   }
-  if (hasSearched) renderPlaces(elements.results, currentPlaces, "results");
+  if (hasSearched) renderFilteredResults();
   else elements.results.replaceChildren(makeWelcome(t("welcomeTitle"), t("welcomeCopy")));
   renderPlaces(document.querySelector("#saved-content"), readFavorites(), "favorites");
   renderTrip();
@@ -453,6 +467,7 @@ const elements = {
 };
 let currentPlaces = [];
 let origin = null;
+let isOffline = navigator.onLine === false;
 let destinationName = "";
 let hasSearched = false;
 let embassyRecords = null;
@@ -556,7 +571,7 @@ function cleanPlace(feature) {
     address, lat: coordinates.lat, lon: coordinates.lon,
     openingHours: text(tags.opening_hours, 160), phone: safePhone(tags.phone || tags["contact:phone"]),
     website: safeWebsite(tags.website || tags["contact:website"]), source: "OpenStreetMap",
-    consultedAt: new Date().toISOString(), tags: safeTags(tags)
+    consultedAt: new Date().toISOString(), sourceUpdatedAt: sourceTimestamp(feature.timestamp), tags: safeTags(tags)
   };
 }
 
@@ -574,6 +589,11 @@ function safePhone(value) {
   const phone = text(value, 80);
   if (!phone || !/^\+?[\d\s()./-]+$/.test(phone)) return "";
   return phone;
+}
+
+function sourceTimestamp(value) {
+  const timestamp = Date.parse(text(value, 40));
+  return Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : "";
 }
 
 function safeTags(tags) {
@@ -627,7 +647,8 @@ function cleanEmbassy(feature) {
     phone: safePhone(tags.phone || tags["contact:phone"]),
     address: street.join(", "),
     lat: coordinates.lat,
-    lon: coordinates.lon
+    lon: coordinates.lon,
+    sourceUpdatedAt: sourceTimestamp(feature.timestamp)
   };
 }
 
@@ -639,7 +660,7 @@ async function loadEmbassies() {
   status.textContent = t("embassyLoading");
   try {
     await respectServiceLimit("overpass");
-    const query = `[out:json][timeout:35];area(${ALGERIA_OVERPASS_AREA_ID})->.algeria;(nwr["amenity"="embassy"](area.algeria);nwr["office"="diplomatic"]["diplomatic"~"^(embassy|consulate|consulate_general)$"](area.algeria););out tags center 500;`;
+    const query = `[out:json][timeout:35];area(${ALGERIA_OVERPASS_AREA_ID})->.algeria;(nwr["amenity"="embassy"](area.algeria);nwr["office"="diplomatic"]["diplomatic"~"^(embassy|consulate|consulate_general)$"](area.algeria););out meta center 500;`;
     const body = new URLSearchParams({ data: query });
     const result = await fetchJson(OVERPASS_URL, {
       method: "POST",
@@ -724,6 +745,14 @@ function renderEmbassyDirectory() {
         address.textContent = t("embassyAddress", { address: record.address });
         mission.append(address);
       }
+      if (record.sourceUpdatedAt) {
+        const updated = document.createElement("p");
+        updated.className = "embassy-address";
+        updated.textContent = t("sourceEdited", {
+          date: new Date(record.sourceUpdatedAt).toLocaleDateString(languageLocale())
+        });
+        mission.append(updated);
+      }
       const mapLink = document.createElement("a");
       mapLink.className = "embassy-map-link";
       mapLink.href = googleMapsLocationUrl(record.lat, record.lon);
@@ -790,7 +819,7 @@ async function geocode(query) {
       phone: safePhone(tags.phone || tags["contact:phone"]),
       openingHours: text(tags.opening_hours, 160),
       address: text(match.display_name, 240), lat: point.lat, lon: point.lon, source: "OpenStreetMap",
-      consultedAt: new Date().toISOString(), tags: safeTags(tags)
+      consultedAt: new Date().toISOString(), sourceUpdatedAt: "", tags: safeTags(tags)
     };
   }
   return point;
@@ -800,7 +829,7 @@ async function findPlaces(point) {
   await respectServiceLimit("overpass");
   const config = categoryConfig[elements.category.value] || categoryConfig.all;
   const filters = config.filters.map(filter => `nwr(around:12000,${point.lat},${point.lon})[name][${filter}](area.algeria);`).join("\n");
-  const query = `[out:json][timeout:20];area(${ALGERIA_OVERPASS_AREA_ID})->.algeria;(${filters});out tags center ${MAX_RESULTS};`;
+  const query = `[out:json][timeout:20];area(${ALGERIA_OVERPASS_AREA_ID})->.algeria;(${filters});out meta center ${MAX_RESULTS};`;
   const body = new URLSearchParams({ data: query });
   const data = await fetchJson(OVERPASS_URL, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" }, body });
   if (!Array.isArray(data.elements)) throw new Error(t("invalidResponse"));
@@ -842,9 +871,10 @@ async function performSearch(point, placeName, isNearby = false, namedPlace = nu
     elements.resultsMeta.append(count, timestamp);
     elements.updatedAt.dataset.timestamp = consulted.toISOString();
     elements.updatedAt.textContent = consulted.toLocaleString(languageLocale(), { dateStyle: "short", timeStyle: "short" });
-    renderPlaces(elements.results, currentPlaces, "results");
+    document.querySelector("#place-filter").value = "all";
+    document.querySelector("#results-filters").hidden = false;
+    renderFilteredResults();
     setStatus(currentPlaces.length ? t("resultsAvailable") : t("noResults"));
-    updateMap();
     updateAssistantIntro();
   } catch (error) {
     setStatus(error.message || "La recherche a échoué. Réessayez plus tard.", true);
@@ -873,6 +903,23 @@ function renderPlaces(target, places, mode) {
     return;
   }
   for (const place of places) target.append(makePlaceCard(place, mode));
+}
+
+function filteredPlaces() {
+  const filter = document.querySelector("#place-filter").value;
+  if (filter === "phone") return currentPlaces.filter(place => place.phone);
+  if (filter === "hours") return currentPlaces.filter(place => place.openingHours);
+  return currentPlaces;
+}
+
+function renderFilteredResults() {
+  const places = filteredPlaces();
+  if (currentPlaces.length && !places.length) {
+    elements.results.replaceChildren(makeWelcome(t("filterNoMatches"), t("resultsAvailable")));
+  } else {
+    renderPlaces(elements.results, places, "results");
+  }
+  updateMap();
 }
 
 function makePlaceCard(place, mode) {
@@ -965,6 +1012,13 @@ function makePlaceCard(place, mode) {
     source.textContent = `${t("sourceOSM")}${place.tags.wikidata ? t("wikidata", { id: place.tags.wikidata }) : ""}`;
     details.append(source);
   }
+  if (place.sourceUpdatedAt) {
+    const updated = document.createElement("p");
+    updated.textContent = t("sourceEdited", {
+      date: new Date(place.sourceUpdatedAt).toLocaleDateString(languageLocale())
+    });
+    details.append(updated);
+  }
   card.append(details);
   const actions = document.createElement("div");
   actions.className = "place-actions";
@@ -973,10 +1027,19 @@ function makePlaceCard(place, mode) {
   directions.target = "_blank";
   directions.rel = "noopener noreferrer";
   directions.textContent = t("directions");
+  const report = document.createElement("a");
+  const mapUrl = new URL("https://www.openstreetmap.org/");
+  mapUrl.searchParams.set("mlat", String(place.lat));
+  mapUrl.searchParams.set("mlon", String(place.lon));
+  mapUrl.hash = `map=18/${place.lat}/${place.lon}`;
+  report.href = mapUrl.href;
+  report.target = "_blank";
+  report.rel = "noopener noreferrer";
+  report.textContent = t("reportMapIssue");
   const attribution = document.createElement("span");
   attribution.className = "source-tag";
   attribution.textContent = t("osmData");
-  actions.append(directions, attribution);
+  actions.append(directions, report, attribution);
   if (mode === "results" && !readTrip().some(item => item.id === place.id)) {
     const add = document.createElement("button");
     add.className = "trip-remove";
@@ -1099,7 +1162,7 @@ function toggleFavorite(place) {
   let items = readFavorites();
   items = items.some(item => item.id === place.id) ? items.filter(item => item.id !== place.id) : [...items, place];
   saveStored(STORAGE.favorites, items);
-  renderPlaces(elements.results, currentPlaces, "results");
+  renderFilteredResults();
   renderPlaces(document.querySelector("#saved-content"), items, "favorites");
   if (!document.querySelector("#trip-section").hidden) renderTrip();
 }
@@ -1166,7 +1229,7 @@ function updateMap() {
   mapMarkers.forEach(marker => marker.remove());
   mapMarkers = [];
   if (origin) leafletMap.setView([origin.lat, origin.lon], 12);
-  for (const place of currentPlaces) {
+  for (const place of filteredPlaces()) {
     const marker = L.marker([place.lat, place.lon]).addTo(leafletMap);
     const label = document.createElement("span");
     label.textContent = t("mapName", { name: displayPlaceName(place), category: translatedCategory(place.category) });
@@ -1290,8 +1353,19 @@ elements.nearby.addEventListener("click", () => {
 
 document.querySelectorAll(".nav-item").forEach(button => button.addEventListener("click", () => selectView(button.dataset.view)));
 document.querySelectorAll("[data-map-style]").forEach(button => button.addEventListener("click", () => setMapStyle(button.dataset.mapStyle)));
+document.querySelector("#place-filter").addEventListener("change", renderFilteredResults);
 document.querySelector("#embassy-load").addEventListener("click", loadEmbassies);
 document.querySelector("#embassy-filter").addEventListener("change", renderEmbassyDirectory);
+window.addEventListener("offline", () => {
+  isOffline = true;
+  const notice = document.querySelector("#connection-status");
+  notice.textContent = t("offlineNotice");
+  notice.hidden = false;
+});
+window.addEventListener("online", () => {
+  isOffline = false;
+  document.querySelector("#connection-status").hidden = true;
+});
 document.querySelector("#language-select").addEventListener("change", event => {
   currentLanguage = ["fr", "ar", "en"].includes(event.target.value) ? event.target.value : "fr";
   try {
@@ -1337,4 +1411,9 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 }
 
 applyLanguage();
+if (isOffline) {
+  const notice = document.querySelector("#connection-status");
+  notice.textContent = t("offlineNotice");
+  notice.hidden = false;
+}
 renderEmbassyDirectory();
