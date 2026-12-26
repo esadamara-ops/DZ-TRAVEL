@@ -4,6 +4,7 @@ const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
 const NOMINATIM_URL = "https://nominatim.openstreetmap.org/search";
 const MAX_RESULTS = 70;
 const STORAGE = { favorites: "dztravel:favorites:v1", trip: "dztravel:trip:v1", notes: "dztravel:notes:v1", language: "dztravel:language:v1", nominatimTime: "dztravel:nominatim-time:v1", overpassTime: "dztravel:overpass-time:v1" };
+const ALGERIA_OVERPASS_AREA_ID = 3600192756;
 const EMBASSY_COUNTRIES = [
   { code: "FR", names: { fr: "France", en: "France", ar: "فرنسا" }, aliases: ["france", "french", "française", "فرنسا"] },
   { code: "US", names: { fr: "États-Unis", en: "United States", ar: "الولايات المتحدة" }, aliases: ["united states", "u.s.", "usa", "american", "états-unis", "الولايات المتحدة"] },
@@ -72,7 +73,8 @@ const I18N = {
     embassyNoResults: "Aucune fiche d'ambassade ou de consulat n'a été trouvée dans les données consultées.",
     embassyCount: "{count} coordonnées diplomatiques trouvées en Algérie", embassyCoverage: "{represented} pays représentés sur {total}",
     embassyNoPhone: "Téléphone non renseigné dans OpenStreetMap",
-    embassyCall: "Appeler {number}", embassyAddress: "Adresse renseignée : {address}",
+    embassyCall: "Appeler {number}", embassyAddress: "Adresse en Algérie : {address}",
+    embassyLocationInAlgeria: "Localisation cartographiée en Algérie",
     embassySource: "Source : OpenStreetMap. Les coordonnées sont contributives, peuvent être incomplètes et ne sont pas une confirmation officielle. Contactez le site officiel de la représentation pour vérifier le numéro avant d'appeler.",
     addToTrip: "+ séjour", removeFromTrip: "Retirer", addedToTrip: "Lieu ajouté à votre séjour sur cet appareil.",
     noAssistantPlaces: "Je n'ai pas encore de lieux à consulter. Recherchez d'abord une wilaya ou une commune ; je m'appuierai uniquement sur les résultats cartographiques obtenus.",
@@ -158,7 +160,8 @@ const I18N = {
     embassyNoResults: "No embassy or consulate records were found in the data queried.",
     embassyCount: "{count} diplomatic records found in Algeria", embassyCoverage: "{represented} of {total} countries represented",
     embassyNoPhone: "No phone listed in OpenStreetMap",
-    embassyCall: "Call {number}", embassyAddress: "Listed address: {address}",
+    embassyCall: "Call {number}", embassyAddress: "Address in Algeria: {address}",
+    embassyLocationInAlgeria: "Mapped location in Algeria",
     embassySource: "Source: OpenStreetMap. These contributed details may be incomplete and are not official confirmation. Contact the mission's official website to verify a number before calling.",
     addToTrip: "+ trip", removeFromTrip: "Remove", addedToTrip: "Place added to your trip on this device.",
     noAssistantPlaces: "I don't have places to check yet. Search a wilaya or town first; I will use only the map results.",
@@ -244,7 +247,8 @@ const I18N = {
     embassyNoResults: "لم يتم العثور على سجلات للسفارات أو القنصليات في البيانات التي تم البحث فيها.",
     embassyCount: "تم العثور على {count} من بيانات الاتصال الدبلوماسية في الجزائر", embassyCoverage: "تمثيل {represented} دولة من أصل {total}",
     embassyNoPhone: "رقم الهاتف غير مسجل في OpenStreetMap",
-    embassyCall: "اتصل بـ {number}", embassyAddress: "العنوان المسجل: {address}",
+    embassyCall: "اتصل بـ {number}", embassyAddress: "العنوان في الجزائر: {address}",
+    embassyLocationInAlgeria: "الموقع المسجل على الخريطة في الجزائر",
     embassySource: "المصدر: OpenStreetMap. هذه البيانات المساهم بها قد تكون غير مكتملة وليست تأكيداً رسمياً. تحقق من الرقم عبر الموقع الرسمي للبعثة قبل الاتصال.",
     addToTrip: "+ الرحلة", removeFromTrip: "إزالة", addedToTrip: "تمت إضافة المكان إلى رحلتك على هذا الجهاز.",
     noAssistantPlaces: "لا توجد أماكن للبحث بعد. ابحث أولاً عن ولاية أو بلدية؛ سأستخدم نتائج الخريطة فقط.",
@@ -601,7 +605,7 @@ async function loadEmbassies() {
   status.textContent = t("embassyLoading");
   try {
     await respectServiceLimit("overpass");
-    const query = `[out:json][timeout:35];area["ISO3166-1"="DZ"]["admin_level"="2"]->.algeria;(nwr["amenity"="embassy"](area.algeria);nwr["office"="diplomatic"]["diplomatic"~"^(embassy|consulate|consulate_general)$"](area.algeria););out tags center 500;`;
+    const query = `[out:json][timeout:35];area(${ALGERIA_OVERPASS_AREA_ID})->.algeria;(nwr["amenity"="embassy"](area.algeria);nwr["office"="diplomatic"]["diplomatic"~"^(embassy|consulate|consulate_general)$"](area.algeria););out tags center 500;`;
     const body = new URLSearchParams({ data: query });
     const result = await fetchJson(OVERPASS_URL, {
       method: "POST",
@@ -658,6 +662,10 @@ function renderEmbassyDirectory() {
     count.textContent = String(records.length);
     heading.append(flag, name, count);
     card.append(heading);
+    const location = document.createElement("p");
+    location.className = "embassy-location";
+    location.textContent = t("embassyLocationInAlgeria");
+    card.append(location);
     for (const record of records) {
       const mission = document.createElement("section");
       mission.className = "embassy-mission";
