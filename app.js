@@ -4,6 +4,24 @@ const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
 const NOMINATIM_URL = "https://nominatim.openstreetmap.org/search";
 const MAX_RESULTS = 70;
 const STORAGE = { favorites: "dztravel:favorites:v1", trip: "dztravel:trip:v1", notes: "dztravel:notes:v1", language: "dztravel:language:v1", nominatimTime: "dztravel:nominatim-time:v1", overpassTime: "dztravel:overpass-time:v1" };
+const EMBASSY_BBOX = "(18.9,-8.7,37.2,12.1)";
+const EMBASSY_COUNTRIES = [
+  { code: "FR", names: { fr: "France", en: "France", ar: "فرنسا" }, aliases: ["france", "french", "française", "فرنسا"] },
+  { code: "US", names: { fr: "États-Unis", en: "United States", ar: "الولايات المتحدة" }, aliases: ["united states", "u.s.", "usa", "american", "états-unis", "الولايات المتحدة"] },
+  { code: "GB", names: { fr: "Royaume-Uni", en: "United Kingdom", ar: "المملكة المتحدة" }, aliases: ["united kingdom", "great britain", "british", "royaume-uni", "المملكة المتحدة"] },
+  { code: "CA", names: { fr: "Canada", en: "Canada", ar: "كندا" }, aliases: ["canada", "canadian", "كندا"] },
+  { code: "DE", names: { fr: "Allemagne", en: "Germany", ar: "ألمانيا" }, aliases: ["germany", "german", "allemagne", "ألمانيا"] },
+  { code: "IT", names: { fr: "Italie", en: "Italy", ar: "إيطاليا" }, aliases: ["italy", "italian", "italie", "إيطاليا"] },
+  { code: "ES", names: { fr: "Espagne", en: "Spain", ar: "إسبانيا" }, aliases: ["spain", "spanish", "espagne", "إسبانيا"] },
+  { code: "CN", names: { fr: "Chine", en: "China", ar: "الصين" }, aliases: ["china", "chinese", "chine", "الصين"] },
+  { code: "RU", names: { fr: "Russie", en: "Russia", ar: "روسيا" }, aliases: ["russia", "russian", "russie", "روسيا"] },
+  { code: "TR", names: { fr: "Turquie", en: "Türkiye", ar: "تركيا" }, aliases: ["turkey", "türkiye", "turkish", "turquie", "تركيا"] },
+  { code: "TN", names: { fr: "Tunisie", en: "Tunisia", ar: "تونس" }, aliases: ["tunisia", "tunisian", "tunisie", "تونس"] },
+  { code: "EG", names: { fr: "Égypte", en: "Egypt", ar: "مصر" }, aliases: ["egypt", "egyptian", "égypte", "مصر"] },
+  { code: "SA", names: { fr: "Arabie saoudite", en: "Saudi Arabia", ar: "السعودية" }, aliases: ["saudi arabia", "saudi", "arabie saoudite", "السعودية"] },
+  { code: "AE", names: { fr: "Émirats arabes unis", en: "United Arab Emirates", ar: "الإمارات العربية المتحدة" }, aliases: ["united arab emirates", "uae", "emirates", "émirats arabes unis", "الإمارات العربية المتحدة"] },
+  { code: "BE", names: { fr: "Belgique", en: "Belgium", ar: "بلجيكا" }, aliases: ["belgium", "belgian", "belgique", "بلجيكا"] }
+];
 const I18N = {
   fr: {
     appTitle: "DZ TRAVEL — Explorez l'Algérie", appDescription: "Explorez les lieux et services en Algérie avec DZ TRAVEL.",
@@ -46,6 +64,19 @@ const I18N = {
     sourceOSM: "Source : OpenStreetMap", wikidata: " · Wikidata : {id}", photoFromCommons: "Photo de {name} depuis Wikimedia Commons",
     photoCredit: "Photo : Wikimedia Commons (auteur et licence) ↗", photoCreditOsm: "Photo fournie par OpenStreetMap ↗", directions: "Itinéraire ↗", osmData: "Données OSM",
     officialSources: "Sites officiels :", navExplore: "Explorer", navMap: "Carte", navFavorites: "Favoris", navTrip: "Séjour", navAssistant: "Assistant",
+    embassyNav: "Ambassades", embassyNavShort: "Ambass.",
+    embassyEyebrow: "CONTACTS DIPLOMATIQUES", embassyTitle: "Ambassades et consulats en Algérie",
+    embassyIntro: "Choisissez un pays pour consulter les coordonnées cartographiées. Les téléphones ne sont affichés que lorsqu'ils figurent dans les données OpenStreetMap.",
+    embassyFilterLabel: "Filtrer par pays", embassyAllCountries: "Tous les pays", loadEmbassies: "Charger les coordonnées",
+    embassyInitial: "Appuyez sur « Charger les coordonnées » pour rechercher les ambassades et consulats répertoriés en Algérie.",
+    embassyNotLoaded: "Touchez « Charger les coordonnées » pour vérifier les représentations répertoriées.",
+    embassyLoading: "Recherche des ambassades et consulats répertoriés en Algérie…",
+    embassyNoResults: "Aucune fiche d'ambassade ou de consulat n'a été trouvée dans les données consultées.",
+    embassyNoCountry: "Aucune représentation trouvée pour ce pays dans les données OpenStreetMap consultées.",
+    embassyCount: "{count} coordonnées diplomatiques trouvées", embassyCoverage: "{represented} pays couverts sur {total}",
+    embassyNoPhone: "Téléphone non renseigné dans OpenStreetMap",
+    embassyCall: "Appeler {number}", embassyAddress: "Adresse renseignée : {address}",
+    embassySource: "Source : OpenStreetMap. Les coordonnées sont contributives, peuvent être incomplètes et ne sont pas une confirmation officielle. Contactez le site officiel de la représentation pour vérifier le numéro avant d'appeler.",
     addToTrip: "+ séjour", removeFromTrip: "Retirer", addedToTrip: "Lieu ajouté à votre séjour sur cet appareil.",
     noAssistantPlaces: "Je n'ai pas encore de lieux à consulter. Recherchez d'abord une wilaya ou une commune ; je m'appuierai uniquement sur les résultats cartographiques obtenus.",
     assistantFound: "J'ai trouvé {count} {places} autour de {place}. Demandez-moi de filtrer ces résultats par type.",
@@ -74,7 +105,7 @@ const I18N = {
     categoryHealth: "Santé", categoryPharmacy: "Pharmacie", categoryWorship: "Lieu de culte", categoryFuel: "Station-service",
     categoryBank: "Banque", categoryPost: "Bureau de poste", categoryTaxi: "Taxi", categoryCar: "Location de voiture",
     categoryTransport: "Transport", categoryHeritage: "Patrimoine", categoryNature: "Nature",
-    categoryTourism: "Hébergement ou tourisme", categoryPlace: "Lieu répertorié",
+    mapLocation: "Voir sur la carte ↗", categoryTourism: "Hébergement ou tourisme", categoryPlace: "Lieu répertorié",
     categoryHospital: "Hôpital", categoryClinic: "Clinique", categoryDoctor: "Médecin", categoryDentist: "Dentiste",
     categoryAtm: "Distributeur", categoryPolice: "Police", categoryFire: "Pompiers", categoryAdmin: "Administration",
     categoryLeisure: "Loisirs", categoryAttraction: "Attraction", categoryMuseum: "Musée", categoryGallery: "Galerie",
@@ -121,6 +152,19 @@ const I18N = {
     sourceOSM: "Source: OpenStreetMap", wikidata: " · Wikidata: {id}", photoFromCommons: "Photo of {name} from Wikimedia Commons",
     photoCredit: "Photo: Wikimedia Commons (author and licence) ↗", photoCreditOsm: "Photo provided by OpenStreetMap ↗", directions: "Directions ↗", osmData: "OSM data",
     officialSources: "Official websites:", navExplore: "Explore", navMap: "Map", navFavorites: "Saved", navTrip: "Trip", navAssistant: "Assistant",
+    embassyNav: "Embassies", embassyNavShort: "Embassy",
+    embassyEyebrow: "DIPLOMATIC CONTACTS", embassyTitle: "Embassies and consulates in Algeria",
+    embassyIntro: "Choose a country to view mapped contact details. Phone numbers are shown only when present in OpenStreetMap data.",
+    embassyFilterLabel: "Filter by country", embassyAllCountries: "All countries", loadEmbassies: "Load contacts",
+    embassyInitial: "Select “Load contacts” to search for embassies and consulates mapped in Algeria.",
+    embassyNotLoaded: "Select “Load contacts” to check mapped representations.",
+    embassyLoading: "Searching for embassies and consulates mapped in Algeria…",
+    embassyNoResults: "No embassy or consulate records were found in the data queried.",
+    embassyNoCountry: "No representation for this country was found in the OpenStreetMap data queried.",
+    embassyCount: "{count} diplomatic records found", embassyCoverage: "{represented} of {total} countries represented",
+    embassyNoPhone: "No phone listed in OpenStreetMap",
+    embassyCall: "Call {number}", embassyAddress: "Listed address: {address}",
+    embassySource: "Source: OpenStreetMap. These contributed details may be incomplete and are not official confirmation. Contact the mission's official website to verify a number before calling.",
     addToTrip: "+ trip", removeFromTrip: "Remove", addedToTrip: "Place added to your trip on this device.",
     noAssistantPlaces: "I don't have places to check yet. Search a wilaya or town first; I will use only the map results.",
     assistantFound: "I found {count} {places} around {place}. Ask me to filter these results by type.",
@@ -149,7 +193,7 @@ const I18N = {
     categoryHealth: "Healthcare", categoryPharmacy: "Pharmacy", categoryWorship: "Place of worship", categoryFuel: "Fuel station",
     categoryBank: "Bank", categoryPost: "Post office", categoryTaxi: "Taxi", categoryCar: "Car rental",
     categoryTransport: "Transport", categoryHeritage: "Heritage", categoryNature: "Nature",
-    categoryTourism: "Tourism or accommodation", categoryPlace: "Mapped place",
+    mapLocation: "View on map ↗", categoryTourism: "Tourism or accommodation", categoryPlace: "Mapped place",
     categoryHospital: "Hospital", categoryClinic: "Clinic", categoryDoctor: "Doctor", categoryDentist: "Dentist",
     categoryAtm: "ATM", categoryPolice: "Police", categoryFire: "Fire station", categoryAdmin: "Administration",
     categoryLeisure: "Leisure", categoryAttraction: "Attraction", categoryMuseum: "Museum", categoryGallery: "Gallery",
@@ -196,6 +240,19 @@ const I18N = {
     sourceOSM: "المصدر: OpenStreetMap", wikidata: " · Wikidata: {id}", photoFromCommons: "صورة {name} من Wikimedia Commons",
     photoCredit: "الصورة: Wikimedia Commons (المؤلف والترخيص) ↗", photoCreditOsm: "صورة مقدمة من OpenStreetMap ↗", directions: "الاتجاهات ↗", osmData: "بيانات OSM",
     officialSources: "المواقع الرسمية:", navExplore: "استكشف", navMap: "الخريطة", navFavorites: "المفضلة", navTrip: "الرحلة", navAssistant: "المساعد",
+    embassyNav: "السفارات", embassyNavShort: "سفارات",
+    embassyEyebrow: "جهات اتصال دبلوماسية", embassyTitle: "السفارات والقنصليات في الجزائر",
+    embassyIntro: "اختر دولة لعرض بيانات الاتصال المسجلة على الخريطة. لا تظهر أرقام الهاتف إلا إذا كانت موجودة في بيانات OpenStreetMap.",
+    embassyFilterLabel: "تصفية حسب الدولة", embassyAllCountries: "كل الدول", loadEmbassies: "تحميل بيانات الاتصال",
+    embassyInitial: "اضغط على «تحميل بيانات الاتصال» للبحث عن السفارات والقنصليات المسجلة في الجزائر.",
+    embassyNotLoaded: "اضغط على «تحميل بيانات الاتصال» للتحقق من البعثات المسجلة.",
+    embassyLoading: "جارٍ البحث عن السفارات والقنصليات المسجلة في الجزائر…",
+    embassyNoResults: "لم يتم العثور على سجلات للسفارات أو القنصليات في البيانات التي تم البحث فيها.",
+    embassyNoCountry: "لم يتم العثور على بعثة لهذه الدولة في بيانات OpenStreetMap التي تم البحث فيها.",
+    embassyCount: "تم العثور على {count} من بيانات الاتصال الدبلوماسية", embassyCoverage: "تم العثور على بعثات لـ {represented} من أصل {total} دولة",
+    embassyNoPhone: "رقم الهاتف غير مسجل في OpenStreetMap",
+    embassyCall: "اتصل بـ {number}", embassyAddress: "العنوان المسجل: {address}",
+    embassySource: "المصدر: OpenStreetMap. هذه البيانات المساهم بها قد تكون غير مكتملة وليست تأكيداً رسمياً. تحقق من الرقم عبر الموقع الرسمي للبعثة قبل الاتصال.",
     addToTrip: "+ الرحلة", removeFromTrip: "إزالة", addedToTrip: "تمت إضافة المكان إلى رحلتك على هذا الجهاز.",
     noAssistantPlaces: "لا توجد أماكن للبحث بعد. ابحث أولاً عن ولاية أو بلدية؛ سأستخدم نتائج الخريطة فقط.",
     assistantFound: "وجدت {count} {places} حول {place}. اطلب مني تصفية النتائج حسب النوع.",
@@ -224,7 +281,7 @@ const I18N = {
     categoryHealth: "صحة", categoryPharmacy: "صيدلية", categoryWorship: "مكان عبادة", categoryFuel: "محطة وقود",
     categoryBank: "بنك", categoryPost: "مكتب بريد", categoryTaxi: "سيارة أجرة", categoryCar: "كراء السيارات",
     categoryTransport: "نقل", categoryHeritage: "تراث", categoryNature: "طبيعة",
-    categoryTourism: "سياحة أو إقامة", categoryPlace: "مكان مسجل",
+    mapLocation: "عرض على الخريطة ↗", categoryTourism: "سياحة أو إقامة", categoryPlace: "مكان مسجل",
     categoryHospital: "مستشفى", categoryClinic: "عيادة", categoryDoctor: "طبيب", categoryDentist: "طبيب أسنان",
     categoryAtm: "موزع آلي", categoryPolice: "شرطة", categoryFire: "إطفاء", categoryAdmin: "إدارة",
     categoryLeisure: "ترفيه", categoryAttraction: "مَعْلَم سياحي", categoryMuseum: "متحف", categoryGallery: "معرض",
@@ -280,6 +337,31 @@ function translatedCategory(category) {
   return key ? t(key) : text(category, 80);
 }
 
+function countryName(country) {
+  return country.names[currentLanguage] || country.names.fr;
+}
+
+function countryFlag(code) {
+  return [...code.toUpperCase()].map(letter => String.fromCodePoint(127397 + letter.charCodeAt(0))).join("");
+}
+
+function updateEmbassyFilter() {
+  const select = document.querySelector("#embassy-filter");
+  const selected = select.value || "all";
+  select.replaceChildren();
+  const allOption = document.createElement("option");
+  allOption.value = "all";
+  allOption.textContent = t("embassyAllCountries");
+  select.append(allOption);
+  for (const country of EMBASSY_COUNTRIES) {
+    const option = document.createElement("option");
+    option.value = country.code;
+    option.textContent = `${countryFlag(country.code)} ${countryName(country)}`;
+    select.append(option);
+  }
+  select.value = EMBASSY_COUNTRIES.some(country => country.code === selected) ? selected : "all";
+}
+
 function applyLanguage() {
   document.documentElement.lang = currentLanguage;
   document.documentElement.dir = currentLanguage === "ar" ? "rtl" : "ltr";
@@ -288,6 +370,7 @@ function applyLanguage() {
   document.querySelectorAll("[data-i18n]").forEach(node => {
     node.textContent = t(node.dataset.i18n);
   });
+  updateEmbassyFilter();
   document.querySelectorAll("[data-i18n-placeholder]").forEach(node => {
     node.placeholder = t(node.dataset.i18nPlaceholder);
   });
@@ -296,6 +379,7 @@ function applyLanguage() {
   });
   document.querySelector("#language-select").value = currentLanguage;
   document.querySelector("#language-select").setAttribute("aria-label", t("languageLabel"));
+  document.querySelector("#embassy-filter").setAttribute("aria-label", t("embassyFilterLabel"));
   document.querySelector("#map").setAttribute("aria-label", t("mapTitle"));
   document.querySelectorAll(".call-button").forEach(button => {
     const number = button.getAttribute("href").replace(/^tel:/, "");
@@ -310,6 +394,7 @@ function applyLanguage() {
   else elements.results.replaceChildren(makeWelcome(t("welcomeTitle"), t("welcomeCopy")));
   renderPlaces(document.querySelector("#saved-content"), readFavorites(), "favorites");
   renderTrip();
+  if (embassyRecords) renderEmbassyDirectory();
   if (leafletMap) updateMap();
   setStatus(currentPlaces.length ? t("resultsAvailable") : t("noSearchAccess"));
 }
@@ -341,6 +426,7 @@ let currentPlaces = [];
 let origin = null;
 let destinationName = "";
 let hasSearched = false;
+let embassyRecords = null;
 let leafletMap = null;
 let mapMarkers = [];
 let installPrompt = null;
@@ -459,6 +545,154 @@ function safePhone(value) {
 function safeTags(tags) {
   const allowed = ["tourism", "amenity", "historic", "natural", "leisure", "shop", "railway", "public_transport", "religion", "denomination", "cuisine", "wheelchair", "wikidata", "wikipedia", "wikimedia_commons", "image"];
   return Object.fromEntries(allowed.filter(key => typeof tags[key] === "string").map(key => [key, text(tags[key], key === "image" ? 500 : 160)]));
+}
+
+function normalizeCountry(value) {
+  return text(value, 240).toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+function embassyCountry(tags) {
+  const countryFields = ["country:code", "ISO3166-1:alpha2", "embassy:country", "diplomatic:country", "country"];
+  for (const field of countryFields) {
+    const codeOrName = normalizeCountry(tags[field]);
+    const match = EMBASSY_COUNTRIES.find(country =>
+      codeOrName === country.code.toLowerCase() ||
+      country.aliases.some(alias => codeOrName === normalizeCountry(alias))
+    );
+    if (match) return match;
+  }
+  const names = ["name", "name:fr", "name:ar", "name:en", "official_name", "alt_name"]
+    .map(key => normalizeCountry(tags[key])).filter(Boolean);
+  return EMBASSY_COUNTRIES.find(country =>
+    country.aliases.some(alias => {
+      const needle = normalizeCountry(alias);
+      return names.some(name => (` ${name} `).includes(` ${needle} `));
+    })
+  ) || null;
+}
+
+function cleanEmbassy(feature) {
+  const tags = feature.tags && typeof feature.tags === "object" ? feature.tags : {};
+  const coordinates = getCoordinates(feature);
+  const name = text(tags.name || tags["name:fr"] || tags["name:ar"] || tags["name:en"], 180);
+  const country = embassyCountry(tags);
+  if (!coordinates || !name || !country) return null;
+  const type = text(tags.embassy || tags.diplomatic, 80);
+  if (type && !/^(embassy|consulate|consulate_general|permanent_mission|yes)$/i.test(type)) return null;
+  const street = [tags["addr:street"], tags["addr:housenumber"], tags["addr:suburb"], tags["addr:city"] || tags["addr:town"]].map(value => text(value, 100)).filter(Boolean);
+  return {
+    id: `${feature.type || "node"}/${String(feature.id || "").slice(0, 40)}`,
+    country: country.code,
+    name,
+    names: {
+      fr: text(tags["name:fr"] || tags["official_name:fr"], 180),
+      ar: text(tags["name:ar"] || tags["official_name:ar"], 180),
+      en: text(tags["name:en"] || tags["official_name:en"] || tags.int_name, 180)
+    },
+    type: type || "embassy",
+    phone: safePhone(tags.phone || tags["contact:phone"]),
+    address: street.join(", "),
+    lat: coordinates.lat,
+    lon: coordinates.lon
+  };
+}
+
+async function loadEmbassies() {
+  const status = document.querySelector("#embassy-status");
+  const button = document.querySelector("#embassy-load");
+  button.disabled = true;
+  status.classList.remove("error");
+  status.textContent = t("embassyLoading");
+  try {
+    await respectServiceLimit("overpass");
+    const query = `[out:json][timeout:35];(nwr["amenity"="embassy"]${EMBASSY_BBOX};nwr["office"="diplomatic"]["diplomatic"~"^(embassy|consulate|consulate_general)$"]${EMBASSY_BBOX};);out tags center 500;`;
+    const body = new URLSearchParams({ data: query });
+    const result = await fetchJson(OVERPASS_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+      body
+    });
+    if (!Array.isArray(result.elements)) throw new Error(t("invalidResponse"));
+    const unique = new Map();
+    for (const element of result.elements) {
+      const embassy = cleanEmbassy(element);
+      if (embassy) unique.set(embassy.id, embassy);
+    }
+    embassyRecords = [...unique.values()];
+    renderEmbassyDirectory();
+    const represented = new Set(embassyRecords.map(item => item.country)).size;
+    status.textContent = `${t("embassyCount", { count: embassyRecords.length })} · ${t("embassyCoverage", { represented, total: EMBASSY_COUNTRIES.length })} · ${new Date().toLocaleString(languageLocale(), { dateStyle: "short", timeStyle: "short" })}`;
+  } catch (error) {
+    status.textContent = error.message || t("connectionError");
+    status.classList.add("error");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function renderEmbassyDirectory() {
+  const target = document.querySelector("#embassy-results");
+  const selected = document.querySelector("#embassy-filter").value;
+  const countries = selected === "all" ? EMBASSY_COUNTRIES : EMBASSY_COUNTRIES.filter(country => country.code === selected);
+  target.replaceChildren();
+  for (const country of countries) {
+    const records = (embassyRecords || []).filter(item => item.country === country.code);
+    const card = document.createElement("article");
+    card.className = "embassy-country-card";
+    const heading = document.createElement("div");
+    heading.className = "embassy-country-heading";
+    const flag = document.createElement("span");
+    flag.className = "embassy-flag";
+    flag.setAttribute("aria-hidden", "true");
+    flag.textContent = countryFlag(country.code);
+    const name = document.createElement("h3");
+    name.textContent = countryName(country);
+    const count = document.createElement("span");
+    count.className = "embassy-count";
+    count.textContent = String(records.length);
+    heading.append(flag, name, count);
+    card.append(heading);
+    if (!records.length) {
+      const missing = document.createElement("p");
+      missing.className = "embassy-no-phone";
+      missing.textContent = embassyRecords ? t("embassyNoCountry") : t("embassyNotLoaded");
+      card.append(missing);
+    }
+    for (const record of records) {
+      const mission = document.createElement("section");
+      mission.className = "embassy-mission";
+      const missionName = document.createElement("h4");
+      missionName.textContent = displayPlaceName(record);
+      mission.append(missionName);
+      const phoneLine = document.createElement("p");
+      if (record.phone) {
+        const call = document.createElement("a");
+        call.className = "place-call";
+        call.href = `tel:${record.phone.replace(/[^\d+]/g, "")}`;
+        call.textContent = `☎ ${t("embassyCall", { number: record.phone })}`;
+        phoneLine.append(call);
+      } else {
+        phoneLine.className = "embassy-no-phone";
+        phoneLine.textContent = t("embassyNoPhone");
+      }
+      mission.append(phoneLine);
+      if (record.address) {
+        const address = document.createElement("p");
+        address.className = "embassy-address";
+        address.textContent = t("embassyAddress", { address: record.address });
+        mission.append(address);
+      }
+      const mapLink = document.createElement("a");
+      mapLink.className = "embassy-map-link";
+      mapLink.href = `https://www.openstreetmap.org/?mlat=${record.lat}&mlon=${record.lon}#map=16/${record.lat}/${record.lon}`;
+      mapLink.target = "_blank";
+      mapLink.rel = "noopener noreferrer";
+      mapLink.textContent = t("mapLocation");
+      mission.append(mapLink);
+      card.append(mission);
+    }
+    target.append(card);
+  }
 }
 
 function categoryFromTags(tags) {
@@ -822,6 +1056,7 @@ function selectView(view) {
   document.querySelector("#trip-section").hidden = view !== "trip";
   document.querySelector("#assistant-section").hidden = view !== "assistant";
   document.querySelector("#emergency-section").hidden = view !== "emergency";
+  document.querySelector("#embassies-section").hidden = view !== "embassies";
   document.querySelector(".hero").hidden = view !== "explore";
   document.querySelectorAll(".nav-item").forEach(button => button.classList.toggle("active", button.dataset.view === view));
   if (view === "map") {
@@ -900,6 +1135,8 @@ elements.nearby.addEventListener("click", () => {
 });
 
 document.querySelectorAll(".nav-item").forEach(button => button.addEventListener("click", () => selectView(button.dataset.view)));
+document.querySelector("#embassy-load").addEventListener("click", loadEmbassies);
+document.querySelector("#embassy-filter").addEventListener("change", renderEmbassyDirectory);
 document.querySelector("#language-select").addEventListener("change", event => {
   currentLanguage = ["fr", "ar", "en"].includes(event.target.value) ? event.target.value : "fr";
   try {
@@ -908,6 +1145,7 @@ document.querySelector("#language-select").addEventListener("change", event => {
     setStatus(t("locationStorageError"), true);
   }
   applyLanguage();
+  renderEmbassyDirectory();
 });
 document.querySelector("#map-toggle").addEventListener("click", () => selectView("map"));
 document.querySelector("#list-toggle").addEventListener("click", () => selectView("explore"));
@@ -944,3 +1182,4 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 }
 
 applyLanguage();
+renderEmbassyDirectory();

@@ -110,6 +110,25 @@ h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp
 .emergency-card h3 { margin: 0 0 5px; font-size: 13px; line-height: 1.45; }
 .emergency-number { display: inline-flex; align-items: center; color: var(--forest); font-size: 22px; font-weight: 900; letter-spacing: .5px; text-decoration: none; }
 .call-button { display: inline-flex; min-width: 103px; align-items: center; justify-content: center; padding: 0 13px; border-radius: 11px; background: #a33531; color: white; font-size: 12px; font-weight: 800; text-decoration: none; white-space: nowrap; }
+.embassy-intro { max-width: 760px; margin: 0 0 16px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.embassy-controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 12px; }
+.embassy-controls select { min-width: 180px; flex: 1 1 180px; padding: 0 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); color: var(--ink); font-size: 13px; }
+.embassy-load { min-height: 48px; }
+.embassy-load:disabled { cursor: wait; opacity: .68; }
+.embassy-status { min-height: 24px; margin: 10px 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.embassy-status.error { color: #a33531; }
+.embassy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.embassy-country-card { min-width: 0; padding: 15px; border: 1px solid var(--line); border-radius: 15px; background: var(--paper); }
+.embassy-country-heading { display: flex; align-items: center; gap: 10px; padding-bottom: 11px; border-bottom: 1px solid #eef0ea; }
+.embassy-flag { font-size: 26px; line-height: 1; }
+.embassy-country-heading h3 { min-width: 0; flex: 1; margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+.embassy-count { min-width: 28px; min-height: 28px; display: grid; place-items: center; border-radius: 50%; background: #eaf2eb; color: var(--forest); font-size: 12px; font-weight: 800; }
+.embassy-no-phone, .embassy-address { margin: 11px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
+.embassy-mission { padding-top: 11px; }
+.embassy-mission + .embassy-mission { margin-top: 11px; border-top: 1px solid #eef0ea; }
+.embassy-mission h4 { margin: 0 0 7px; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.embassy-mission .place-call { max-width: 100%; margin: 0; }
+.embassy-map-link { display: inline-flex; min-height: 44px; align-items: center; margin-top: 6px; padding: 0 8px; border-radius: 8px; color: var(--green); font-size: 12px; font-weight: 700; }
 .footer { padding: 20px max(22px, calc((100vw - 1120px) / 2)) 24px; border-top: 1px solid #e5e7e0; color: #758078; font-size: 9px; line-height: 1.6; }
 .footer p { margin: 5px 0; }
 .footer p:first-child { color: var(--forest); font-size: 11px; font-weight: 700; }
@@ -119,7 +138,8 @@ h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp
 .nav-item { min-width: 55px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 3px 5px; border: 0; background: transparent; color: #77827b; font-size: 9px; }
 .nav-item { flex: 1 1 0; min-height: 48px; justify-content: center; }
 .nav-item span { font-size: 19px; line-height: 1; }
-.nav-item span + span { font-size: 9px; line-height: 1.2; white-space: nowrap; }
+.nav-item span + span { max-width: 100%; overflow: hidden; font-size: 9px; line-height: 1.2; text-overflow: clip; white-space: nowrap; }
+.nav-item .nav-label-short { display: none; }
 .nav-item.active { color: var(--forest); font-weight: 800; }
 .nav-item.active span { color: var(--green); }
 .nav-item.emergency-nav { color: #a33531; }
@@ -157,7 +177,15 @@ h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp
   .call-button { min-width: 89px; padding-inline: 8px; font-size: 11px; }
   .nav-item { min-width: 0; padding-inline: 1px; font-size: 8px; }
   .bottom-nav { padding-inline: 3px; }
-  .nav-item span + span { font-size: 8px; }
+  .nav-item span + span { font-size: 7.5px; }
+  .nav-item .nav-label-short { font-size: 7.5px; }
+  .embassy-grid { grid-template-columns: 1fr; }
+  .embassy-country-card { padding: 13px; }
+  .embassy-controls select { flex-basis: 150px; }
+}
+@media (max-width: 370px) {
+  .nav-item .nav-label-full { display: none; }
+  .nav-item .nav-label-short { display: inline; }
 }
 html[dir="rtl"] body { text-align: right; }
 html[dir="rtl"] .search-options { padding-left: 0; padding-right: 38px; }

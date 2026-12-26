@@ -144,6 +144,23 @@
           <a href="https://www.mdn.dz/site_cgn/" target="_blank" rel="noopener noreferrer">Gendarmerie nationale</a>
         </p>
       </section>
+
+      <section id="embassies-section" class="content-section embassies-section" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow" data-i18n="embassyEyebrow">CONTACTS DIPLOMATIQUES</p><h2 data-i18n="embassyTitle">Ambassades et consulats en Algérie</h2></div>
+        </div>
+        <p class="embassy-intro" data-i18n="embassyIntro">Choisissez un pays pour consulter les coordonnées cartographiées. Les téléphones ne sont affichés que lorsqu'ils figurent dans les données OpenStreetMap.</p>
+        <div class="embassy-controls">
+          <label class="visually-hidden" for="embassy-filter" data-i18n="embassyFilterLabel">Filtrer par pays</label>
+          <select id="embassy-filter" aria-label="Filtrer par pays">
+            <option value="all" data-i18n="embassyAllCountries">Tous les pays</option>
+          </select>
+          <button id="embassy-load" class="search-button embassy-load" type="button" data-i18n="loadEmbassies">Charger les coordonnées</button>
+        </div>
+        <p id="embassy-status" class="embassy-status" role="status" aria-live="polite" data-i18n="embassyInitial">Appuyez sur « Charger les coordonnées » pour rechercher les ambassades et consulats répertoriés en Algérie.</p>
+        <div id="embassy-results" class="embassy-grid"></div>
+        <p class="source-note" data-i18n="embassySource">Source : OpenStreetMap. Les coordonnées sont contributives, peuvent être incomplètes et ne sont pas une confirmation officielle. Contactez le site officiel de la représentation pour vérifier le numéro avant d'appeler.</p>
+      </section>
     </main>
 
     <footer class="footer">
@@ -160,6 +177,7 @@
       <button class="nav-item" data-view="trip" type="button"><span aria-hidden="true">▣</span><span data-i18n="navTrip">Séjour</span></button>
       <button class="nav-item" data-view="assistant" type="button"><span aria-hidden="true">✳</span><span data-i18n="navAssistant">Assistant</span></button>
       <button class="nav-item emergency-nav" data-view="emergency" type="button"><span aria-hidden="true">!</span><span data-i18n="emergencyNav">Urgence</span></button>
+      <button class="nav-item embassy-nav" data-view="embassies" type="button"><span aria-hidden="true">⚑</span><span class="nav-label-full" data-i18n="embassyNav">Ambassades</span><span class="nav-label-short" data-i18n="embassyNavShort">Ambass.</span></button>
     </nav>
   </body>
 </html>
