@@ -1,4 +1,4 @@
-const CACHE_NAME = "dz-travel-shell-v4";
+const CACHE_NAME = "dz-travel-shell-v5";
 const SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", event => {
