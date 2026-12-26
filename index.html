@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" dir="ltr">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -20,39 +20,47 @@
         <span class="brand-mark" aria-hidden="true"><span>DZ</span><i></i></span>
         <span><strong>DZ TRAVEL</strong><small>L'Algérie, à portée de main</small></span>
       </a>
-      <button id="install-button" class="install-button" type="button" hidden>Installer</button>
+      <div class="header-actions">
+        <label class="visually-hidden" for="language-select" data-i18n="languageLabel">Langue</label>
+        <select id="language-select" class="language-select" aria-label="Langue">
+          <option value="fr">Français</option>
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+        </select>
+        <button id="install-button" class="install-button" type="button" hidden data-i18n="install">Installer</button>
+      </div>
     </header>
 
     <main>
       <section class="hero">
-        <p class="eyebrow"><span class="live-dot"></span> LE GUIDE DE VOS DÉPLACEMENTS</p>
-        <h1>L'Algérie se découvre <em>ici.</em></h1>
-        <p class="hero-copy">Trouvez des lieux et services à proximité, de la côte au Sahara.</p>
-        <a class="open-app-button" href="#search-form">Ouvrir DZ TRAVEL <span aria-hidden="true">↓</span></a>
+        <p class="eyebrow"><span class="live-dot"></span> <span data-i18n="heroEyebrow">LE GUIDE DE VOS DÉPLACEMENTS</span></p>
+        <h1><span data-i18n="heroTitleStart">L'Algérie se découvre</span> <em data-i18n="heroTitleEnd">ici.</em></h1>
+        <p class="hero-copy" data-i18n="heroCopy">Trouvez des lieux et services à proximité, de la côte au Sahara.</p>
+        <a class="open-app-button" href="#search-form"><span data-i18n="openApp">Ouvrir DZ TRAVEL</span> <span aria-hidden="true">↓</span></a>
         <form id="search-form" class="search-panel">
-          <label class="search-label" for="destination">Où souhaitez-vous aller ?</label>
+          <label class="search-label" for="destination" data-i18n="searchLabel">Où souhaitez-vous aller ?</label>
           <div class="search-row">
             <span class="search-icon" aria-hidden="true">⌕</span>
-            <input id="destination" name="destination" autocomplete="off" placeholder="Wilaya, commune ou lieu" maxlength="120">
-            <button class="search-button" type="submit">Explorer <span aria-hidden="true">→</span></button>
+            <input id="destination" name="destination" autocomplete="off" placeholder="Wilaya, commune ou lieu" data-i18n-placeholder="searchPlaceholder" maxlength="120">
+            <button class="search-button" type="submit"><span data-i18n="explore">Explorer</span> <span aria-hidden="true">→</span></button>
           </div>
           <div class="search-options">
-            <label for="category">Que cherchez-vous ?</label>
+            <label for="category" data-i18n="categoryLabel">Que cherchez-vous ?</label>
             <select id="category" name="category">
-              <option value="all">Tout autour</option>
-              <option value="stay">Hôtels et hébergements</option>
-              <option value="food">Restaurants et cafés</option>
-              <option value="car">Location et services auto</option>
-              <option value="beach">Plages et nature</option>
-              <option value="heritage">Monuments et histoire</option>
-              <option value="activity">Activités et loisirs</option>
-              <option value="mosque">Mosquées</option>
-              <option value="health">Hôpitaux et pharmacies</option>
-              <option value="fuel">Stations-service</option>
-              <option value="services">Banques, poste et services</option>
-              <option value="transport">Taxis et transports</option>
+              <option value="all" data-i18n="catAll">Tout autour</option>
+              <option value="stay" data-i18n="catStay">Hôtels et hébergements</option>
+              <option value="food" data-i18n="catFood">Restaurants et cafés</option>
+              <option value="car" data-i18n="catCar">Location et services auto</option>
+              <option value="beach" data-i18n="catBeach">Plages et nature</option>
+              <option value="heritage" data-i18n="catHeritage">Monuments et histoire</option>
+              <option value="activity" data-i18n="catActivity">Activités et loisirs</option>
+              <option value="mosque" data-i18n="catMosque">Mosquées et lieux de culte</option>
+              <option value="health" data-i18n="catHealth">Hôpitaux et pharmacies</option>
+              <option value="fuel" data-i18n="catFuel">Stations-service</option>
+              <option value="services" data-i18n="catServices">Banques, poste et services</option>
+              <option value="transport" data-i18n="catTransport">Taxis et transports</option>
             </select>
-            <button id="nearby-button" class="nearby-button" type="button"><span aria-hidden="true">◎</span> Autour de moi</button>
+            <button id="nearby-button" class="nearby-button" type="button"><span aria-hidden="true">◎</span> <span data-i18n="nearMe">Autour de moi</span></button>
           </div>
         </form>
         <p id="status" class="status" role="status" aria-live="polite">Recherchez une destination pour voir les lieux répertoriés par OpenStreetMap.</p>
@@ -60,67 +68,98 @@
 
       <section id="results-section" class="content-section">
         <div class="section-heading">
-          <div><p class="eyebrow">À DÉCOUVRIR</p><h2 id="results-title">Votre prochaine escale</h2></div>
-          <button id="map-toggle" class="text-button" type="button">Voir la carte <span aria-hidden="true">↗</span></button>
+          <div><p class="eyebrow" data-i18n="discover">À DÉCOUVRIR</p><h2 id="results-title" data-i18n="nextStop">Votre prochaine escale</h2></div>
+          <button id="map-toggle" class="text-button" type="button"><span data-i18n="seeMap">Voir la carte</span> <span aria-hidden="true">↗</span></button>
         </div>
         <div id="results-meta" class="results-meta"></div>
         <div id="results" class="places-grid">
           <article class="welcome-card">
             <span class="welcome-icon" aria-hidden="true">✳</span>
-            <h3>Une Algérie, mille envies.</h3>
-            <p>Entrez une ville, une commune ou une wilaya pour trouver les lieux et services cartographiés près de votre destination.</p>
+            <h3 data-i18n="welcomeTitle">Une Algérie, mille envies.</h3>
+            <p data-i18n="welcomeCopy">Entrez une ville, une commune ou une wilaya pour trouver les lieux et services cartographiés près de votre destination.</p>
           </article>
         </div>
       </section>
 
       <section id="map-section" class="content-section map-section" hidden>
-        <div class="section-heading"><div><p class="eyebrow">CARTE INTERACTIVE</p><h2>Autour de votre destination</h2></div><button id="list-toggle" class="text-button" type="button">Retour aux lieux</button></div>
+        <div class="section-heading"><div><p class="eyebrow" data-i18n="interactiveMap">CARTE INTERACTIVE</p><h2 data-i18n="aroundDestination">Autour de votre destination</h2></div><button id="list-toggle" class="text-button" type="button" data-i18n="backToPlaces">Retour aux lieux</button></div>
         <div id="map" role="application" aria-label="Carte interactive des lieux en Algérie"></div>
-        <p class="source-note">Carte et lieux : © OpenStreetMap contributors. Les données dépendent des contributions cartographiques disponibles.</p>
+        <p class="source-note" data-i18n="mapSource">Carte et lieux : © OpenStreetMap contributors. Les données dépendent des contributions cartographiques disponibles.</p>
       </section>
 
       <section id="saved-section" class="content-section saved-section" hidden>
-        <div class="section-heading"><div><p class="eyebrow">VOTRE CARNET</p><h2 id="saved-title">Vos favoris</h2></div></div>
+        <div class="section-heading"><div><p class="eyebrow" data-i18n="yourNotebook">VOTRE CARNET</p><h2 id="saved-title" data-i18n="favorites">Vos favoris</h2></div></div>
         <div id="saved-content" class="places-grid"></div>
       </section>
 
       <section id="trip-section" class="content-section trip-section" hidden>
-        <div class="section-heading"><div><p class="eyebrow">VOTRE VOYAGE</p><h2>Organisez votre séjour</h2></div></div>
-        <label class="trip-label" for="trip-notes">Destination, dates et notes de séjour</label>
-        <textarea id="trip-notes" rows="4" maxlength="1200" placeholder="Ex. Alger — du 12 au 15 juin. Pensez à vérifier les horaires avant le départ."></textarea>
-        <p class="privacy-note">Votre séjour est enregistré uniquement sur cet appareil.</p>
-        <h3 class="subheading">Lieux à visiter</h3>
+        <div class="section-heading"><div><p class="eyebrow" data-i18n="yourTrip">VOTRE VOYAGE</p><h2 data-i18n="planStay">Organisez votre séjour</h2></div></div>
+        <label class="trip-label" for="trip-notes" data-i18n="tripLabel">Destination, dates et notes de séjour</label>
+        <textarea id="trip-notes" rows="4" maxlength="1200" placeholder="Ex. Alger — du 12 au 15 juin. Pensez à vérifier les horaires avant le départ." data-i18n-placeholder="tripPlaceholder"></textarea>
+        <p class="privacy-note" data-i18n="tripPrivacy">Votre séjour est enregistré uniquement sur cet appareil.</p>
+        <h3 class="subheading" data-i18n="placesToVisit">Lieux à visiter</h3>
         <div id="trip-content" class="places-grid"></div>
       </section>
 
       <section id="assistant-section" class="content-section assistant-section" hidden>
-        <div class="section-heading"><div><p class="eyebrow">VOTRE COMPAGNON DE ROUTE</p><h2>Assistant DZ TRAVEL</h2></div></div>
+        <div class="section-heading"><div><p class="eyebrow" data-i18n="companion">VOTRE COMPAGNON DE ROUTE</p><h2 data-i18n="assistant">Assistant DZ TRAVEL</h2></div></div>
         <div class="assistant-card">
           <span class="assistant-avatar" aria-hidden="true">DZ</span>
-          <div><strong>Bonjour, voyageur !</strong><p id="assistant-answer">Je peux vous aider à explorer les lieux trouvés dans votre recherche. Choisissez d'abord une destination pour obtenir des réponses fondées sur les données disponibles.</p></div>
+          <div><strong data-i18n="helloTraveler">Bonjour, voyageur !</strong><p id="assistant-answer" data-i18n="assistantIntro">Je peux vous aider à explorer les lieux trouvés dans votre recherche. Choisissez d'abord une destination pour obtenir des réponses fondées sur les données disponibles.</p></div>
         </div>
         <form id="assistant-form" class="assistant-form">
           <label class="visually-hidden" for="assistant-question">Votre question de voyage</label>
-          <input id="assistant-question" maxlength="240" placeholder="Que peut-on faire dans les environs ?">
-          <button type="submit" aria-label="Envoyer la question">→</button>
+          <input id="assistant-question" maxlength="240" placeholder="Que peut-on faire dans les environs ?" data-i18n-placeholder="assistantPlaceholder">
+          <button type="submit" aria-label="Envoyer la question" data-i18n-aria="sendQuestion">→</button>
         </form>
-        <p class="privacy-note">Assistant informatif hors ligne : aucune question n'est envoyée à un service d'IA.</p>
+        <p class="privacy-note" data-i18n="assistantPrivacy">Assistant informatif hors ligne : aucune question n'est envoyée à un service d'IA.</p>
+      </section>
+
+      <section id="emergency-section" class="content-section emergency-section" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow" data-i18n="urgentHelp">AIDE IMMÉDIATE</p><h2 data-i18n="emergencyTitle">Numéros d'urgence en Algérie</h2></div>
+        </div>
+        <p class="emergency-warning" data-i18n="emergencyWarning">En cas de danger immédiat, appelez les services d'urgence locaux. Les numéros peuvent dépendre de la région et de l'opérateur.</p>
+        <div class="emergency-grid">
+          <article class="emergency-card">
+            <span class="emergency-symbol" aria-hidden="true">✚</span>
+            <div><h3 data-i18n="civilProtection">Protection civile · secours et ambulances</h3><a class="emergency-number" href="tel:14">14</a></div>
+            <a class="call-button" href="tel:14" data-i18n="callNumber">Appeler 14</a>
+          </article>
+          <article class="emergency-card">
+            <span class="emergency-symbol police" aria-hidden="true">!</span>
+            <div><h3 data-i18n="nationalPolice">Police nationale</h3><a class="emergency-number" href="tel:1548">1548</a></div>
+            <a class="call-button" href="tel:1548" data-i18n="callNumber">Appeler 1548</a>
+          </article>
+          <article class="emergency-card">
+            <span class="emergency-symbol gendarmerie" aria-hidden="true">◇</span>
+            <div><h3 data-i18n="gendarmerie">Gendarmerie nationale</h3><a class="emergency-number" href="tel:1055">1055</a></div>
+            <a class="call-button" href="tel:1055" data-i18n="callNumber">Appeler 1055</a>
+          </article>
+        </div>
+        <p class="source-note" data-i18n="emergencySource">Numéros communément publiés pour l'Algérie. Enregistrez les services locaux et vérifiez leur disponibilité sur place. DZ TRAVEL ne remplace pas les services de secours.</p>
+        <p class="emergency-sources"><span data-i18n="officialSources">Sites officiels :</span>
+          <a href="https://www.protectioncivile.dz/" target="_blank" rel="noopener noreferrer">Protection civile</a> ·
+          <a href="https://www.dgsn.dz/" target="_blank" rel="noopener noreferrer">DGSN</a> ·
+          <a href="https://www.mdn.dz/site_cgn/" target="_blank" rel="noopener noreferrer">Gendarmerie nationale</a>
+        </p>
       </section>
     </main>
 
     <footer class="footer">
-      <p>Des données ouvertes, un voyage plus libre.</p>
-      <p>Sources : <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · Recherches consultées le <span id="updated-at">—</span></p>
-      <p>Les horaires et informations ne sont affichés que lorsqu'ils sont présents dans la source. Vérifiez les détails auprès du lieu avant de vous déplacer.</p>
-      <p class="footer-privacy">Votre position n'est utilisée qu'à votre demande. Aucun compte, traceur publicitaire ou publicité n'est activé.</p>
+      <p data-i18n="footerTagline">Des données ouvertes, un voyage plus libre.</p>
+      <p><span data-i18n="sources">Sources</span> : <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · <span data-i18n="searchesViewed">Recherches consultées le</span> <span id="updated-at">—</span></p>
+      <p data-i18n="footerCaveat">Les horaires et informations ne sont affichés que lorsqu'ils sont présents dans la source. Vérifiez les détails auprès du lieu avant de vous déplacer.</p>
+      <p class="footer-privacy" data-i18n="footerPrivacy">Votre position n'est utilisée qu'à votre demande. Aucun compte, traceur publicitaire ou publicité n'est activé.</p>
     </footer>
 
-    <nav class="bottom-nav" aria-label="Navigation principale">
-      <button class="nav-item active" data-view="explore" type="button"><span aria-hidden="true">⌕</span>Explorer</button>
-      <button class="nav-item" data-view="map" type="button"><span aria-hidden="true">⌖</span>Carte</button>
-      <button class="nav-item" data-view="saved" type="button"><span aria-hidden="true">♡</span>Favoris</button>
-      <button class="nav-item" data-view="trip" type="button"><span aria-hidden="true">▣</span>Séjour</button>
-      <button class="nav-item" data-view="assistant" type="button"><span aria-hidden="true">✳</span>Assistant</button>
+    <nav class="bottom-nav" aria-label="Navigation principale" data-i18n-aria="mainNavigation">
+      <button class="nav-item active" data-view="explore" type="button"><span aria-hidden="true">⌕</span><span data-i18n="navExplore">Explorer</span></button>
+      <button class="nav-item" data-view="map" type="button"><span aria-hidden="true">⌖</span><span data-i18n="navMap">Carte</span></button>
+      <button class="nav-item" data-view="saved" type="button"><span aria-hidden="true">♡</span><span data-i18n="navFavorites">Favoris</span></button>
+      <button class="nav-item" data-view="trip" type="button"><span aria-hidden="true">▣</span><span data-i18n="navTrip">Séjour</span></button>
+      <button class="nav-item" data-view="assistant" type="button"><span aria-hidden="true">✳</span><span data-i18n="navAssistant">Assistant</span></button>
+      <button class="nav-item emergency-nav" data-view="emergency" type="button"><span aria-hidden="true">!</span><span data-i18n="emergencyNav">Urgence</span></button>
     </nav>
   </body>
 </html>

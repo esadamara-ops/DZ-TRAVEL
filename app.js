@@ -3,7 +3,317 @@
 const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
 const NOMINATIM_URL = "https://nominatim.openstreetmap.org/search";
 const MAX_RESULTS = 70;
-const STORAGE = { favorites: "dztravel:favorites:v1", trip: "dztravel:trip:v1", notes: "dztravel:notes:v1", nominatimTime: "dztravel:nominatim-time:v1", overpassTime: "dztravel:overpass-time:v1" };
+const STORAGE = { favorites: "dztravel:favorites:v1", trip: "dztravel:trip:v1", notes: "dztravel:notes:v1", language: "dztravel:language:v1", nominatimTime: "dztravel:nominatim-time:v1", overpassTime: "dztravel:overpass-time:v1" };
+const I18N = {
+  fr: {
+    appTitle: "DZ TRAVEL — Explorez l'Algérie", appDescription: "Explorez les lieux et services en Algérie avec DZ TRAVEL.",
+    mainNavigation: "Navigation principale", languageLabel: "Langue", install: "Installer", heroEyebrow: "LE GUIDE DE VOS DÉPLACEMENTS", heroTitleStart: "L'Algérie se découvre", heroTitleEnd: "ici.",
+    heroCopy: "Trouvez des lieux et services à proximité, de la côte au Sahara.", openApp: "Ouvrir DZ TRAVEL",
+    searchLabel: "Où souhaitez-vous aller ?", searchPlaceholder: "Wilaya, commune ou lieu", explore: "Explorer",
+    categoryLabel: "Que cherchez-vous ?", catAll: "Tout autour", catStay: "Hôtels et hébergements", catFood: "Restaurants et cafés",
+    catCar: "Location et services auto", catBeach: "Plages et nature", catHeritage: "Monuments et histoire", catActivity: "Activités et loisirs",
+    catMosque: "Mosquées et lieux de culte", catHealth: "Hôpitaux et pharmacies", catFuel: "Stations-service",
+    catServices: "Banques, poste et services", catTransport: "Taxis et transports", nearMe: "Autour de moi",
+    initialStatus: "Recherchez une destination pour voir les lieux répertoriés par OpenStreetMap.",
+    discover: "À DÉCOUVRIR", nextStop: "Votre prochaine escale", seeMap: "Voir la carte",
+    welcomeTitle: "Une Algérie, mille envies.", welcomeCopy: "Entrez une ville, une commune ou une wilaya pour trouver les lieux et services cartographiés près de votre destination.",
+    interactiveMap: "CARTE INTERACTIVE", aroundDestination: "Autour de votre destination", backToPlaces: "Retour aux lieux",
+    mapSource: "Carte et lieux : © OpenStreetMap contributors. Les données dépendent des contributions cartographiques disponibles.",
+    yourNotebook: "VOTRE CARNET", favorites: "Vos favoris", yourTrip: "VOTRE VOYAGE", planStay: "Organisez votre séjour",
+    tripLabel: "Destination, dates et notes de séjour", tripPlaceholder: "Ex. Alger — du 12 au 15 juin. Pensez à vérifier les horaires avant le départ.",
+    tripPrivacy: "Votre séjour est enregistré uniquement sur cet appareil.", placesToVisit: "Lieux à visiter",
+    companion: "VOTRE COMPAGNON DE ROUTE", assistant: "Assistant DZ TRAVEL", helloTraveler: "Bonjour, voyageur !",
+    assistantIntro: "Je peux vous aider à explorer les lieux trouvés dans votre recherche. Choisissez d'abord une destination pour obtenir des réponses fondées sur les données disponibles.",
+    assistantPlaceholder: "Que peut-on faire dans les environs ?", sendQuestion: "Envoyer la question",
+    assistantPrivacy: "Assistant informatif hors ligne : aucune question n'est envoyée à un service d'IA.",
+    urgentHelp: "AIDE IMMÉDIATE", emergencyTitle: "Numéros d'urgence en Algérie",
+    emergencyWarning: "En cas de danger immédiat, appelez les services d'urgence locaux. La disponibilité des numéros peut dépendre de la région et de l'opérateur.",
+    civilProtection: "Protection civile · secours et ambulances", nationalPolice: "Police nationale", gendarmerie: "Gendarmerie nationale",
+    callNumber: "Appeler {number}", emergencySource: "Numéros couramment publiés pour l'Algérie. Vérifiez leur disponibilité auprès des services locaux. DZ TRAVEL ne remplace pas les services de secours.",
+    emergencyNav: "Urgence", footerTagline: "Des données ouvertes, un voyage plus libre.", sources: "Sources",
+    searchesViewed: "Recherches consultées le", footerCaveat: "Les horaires et informations ne sont affichés que lorsqu'ils sont présents dans la source. Vérifiez les détails auprès du lieu avant de vous déplacer.",
+    footerPrivacy: "Votre position n'est utilisée qu'à votre demande. Aucun compte, traceur publicitaire ou publicité n'est activé.",
+    loading: "Recherche des lieux disponibles à proximité…", searchingDestination: "Localisation de la destination…",
+    resultOne: "lieu", resultMany: "lieux", resultsCount: "{count} {places} dans un rayon d'environ 12 km", searchedAt: "Consulté le {date}",
+    resultsAvailable: "Résultats OpenStreetMap. Les informations affichées sont celles disponibles dans la carte.",
+    noResults: "Aucun lieu correspondant n'a été trouvé dans les données consultées autour de cette destination.",
+    welcomeLoading: "Chargement des lieux…", loadingDescription: "Les résultats proviennent de données ouvertes et peuvent varier selon la couverture cartographique.",
+    searchUnavailable: "Recherche indisponible", noFavorites: "Aucun favori pour le moment",
+    noFavoritesCopy: "Enregistrez les lieux qui vous intéressent pour les retrouver ici.",
+    noPlaces: "Aucun lieu disponible", noPlacesCopy: "Modifiez la destination ou le type de lieu, puis réessayez.",
+    removeFavorite: "Retirer des favoris", addFavorite: "Ajouter aux favoris", details: "Détails et coordonnées", callPlace: "Appeler {number}",
+    coordinates: "Coordonnées : {coords}", hours: "Horaires renseignés : {hours}", phone: "Téléphone renseigné : {phone}",
+    sourceOSM: "Source : OpenStreetMap", wikidata: " · Wikidata : {id}", photoFromCommons: "Photo de {name} depuis Wikimedia Commons",
+    photoCredit: "Photo : Wikimedia Commons (auteur et licence) ↗", photoCreditOsm: "Photo fournie par OpenStreetMap ↗", directions: "Itinéraire ↗", osmData: "Données OSM",
+    officialSources: "Sites officiels :", navExplore: "Explorer", navMap: "Carte", navFavorites: "Favoris", navTrip: "Séjour", navAssistant: "Assistant",
+    addToTrip: "+ séjour", removeFromTrip: "Retirer", addedToTrip: "Lieu ajouté à votre séjour sur cet appareil.",
+    noAssistantPlaces: "Je n'ai pas encore de lieux à consulter. Recherchez d'abord une wilaya ou une commune ; je m'appuierai uniquement sur les résultats cartographiques obtenus.",
+    assistantFound: "J'ai trouvé {count} {places} autour de {place}. Demandez-moi de filtrer ces résultats par type.",
+    assistantNoResults: "Aucun résultat n'est actuellement chargé. Recherchez une destination pour que je puisse vous aider à partir des données disponibles.",
+    assistantNoMatch: "Je ne trouve pas de lieu correspondant dans les données consultées. Essayez une autre catégorie ou une autre destination ; l'absence de résultat ne confirme pas l'absence de service.",
+    assistantMatches: "Résultats ({count}) : {places}. Vérifiez les horaires et disponibilités auprès des lieux, lorsqu'ils sont renseignés.",
+    searchDestinationPrompt: "Saisissez une wilaya, une commune ou un lieu en Algérie.",
+    invalidDestination: "La destination doit contenir des lettres ou des chiffres.",
+    locationPermission: "Demande d'accès à votre position…", locationUnavailable: "La géolocalisation n'est pas disponible dans ce navigateur.",
+    locationDenied: "Accès à la position refusé. Vous pouvez toujours rechercher une destination.",
+    locationError: "Position indisponible. Vérifiez les réglages GPS puis réessayez.",
+    outsideAlgeria: "La position reçue ne se trouve pas en Algérie. Vous pouvez lancer une recherche par destination.",
+    locationStorageError: "Le stockage local est indisponible sur cet appareil.",
+    storageLimited: "Le navigateur limite le stockage local ; cette recherche continue sans mémoriser son délai.",
+    timeout: "La recherche a expiré. Réessayez dans un instant.",
+    connectionError: "Connexion impossible au service cartographique. Vérifiez Internet et réessayez.",
+    notFound: "Destination introuvable en Algérie. Essayez un nom de wilaya ou de commune plus précis.",
+    invalidResponse: "Réponse cartographique invalide. Réessayez plus tard.",
+    noSearchAccess: "Recherchez une destination pour voir les lieux répertoriés par OpenStreetMap.",
+    networkUnavailable: "Service de données indisponible ({status}).",
+    addedToHome: "DZ TRAVEL a été ajoutée à votre écran d'accueil.",
+    installHttps: "Le mode installable n'est pas disponible sur cette adresse. Ouvrez le site en HTTPS.",
+    mapTitle: "Carte interactive des lieux en Algérie",
+    mapFrameTitle: "Carte OpenStreetMap des environs", mapName: "{name} — {category}",
+    categoryRestaurant: "Restaurant", categoryCafe: "Café", categoryFood: "Restauration", categoryStay: "Hébergement",
+    categoryHealth: "Santé", categoryPharmacy: "Pharmacie", categoryWorship: "Lieu de culte", categoryFuel: "Station-service",
+    categoryBank: "Banque", categoryPost: "Bureau de poste", categoryTaxi: "Taxi", categoryCar: "Location de voiture",
+    categoryTransport: "Transport", categoryHeritage: "Patrimoine", categoryNature: "Nature",
+    categoryTourism: "Hébergement ou tourisme", categoryPlace: "Lieu répertorié",
+    categoryHospital: "Hôpital", categoryClinic: "Clinique", categoryDoctor: "Médecin", categoryDentist: "Dentiste",
+    categoryAtm: "Distributeur", categoryPolice: "Police", categoryFire: "Pompiers", categoryAdmin: "Administration",
+    categoryLeisure: "Loisirs", categoryAttraction: "Attraction", categoryMuseum: "Musée", categoryGallery: "Galerie",
+    categoryViewpoint: "Point de vue", categoryCamping: "Camping", categoryBar: "Bar"
+  },
+  en: {
+    appTitle: "DZ TRAVEL — Explore Algeria", appDescription: "Explore places and services in Algeria with DZ TRAVEL.",
+    mainNavigation: "Main navigation", languageLabel: "Language", install: "Install", heroEyebrow: "YOUR GUIDE TO GETTING AROUND", heroTitleStart: "Discover Algeria", heroTitleEnd: "here.",
+    heroCopy: "Find nearby places and services, from the coast to the Sahara.", openApp: "Open DZ TRAVEL",
+    searchLabel: "Where would you like to go?", searchPlaceholder: "Wilaya, town or place", explore: "Explore",
+    categoryLabel: "What are you looking for?", catAll: "Everything nearby", catStay: "Hotels and accommodation", catFood: "Restaurants and cafés",
+    catCar: "Car rental and services", catBeach: "Beaches and nature", catHeritage: "Monuments and history", catActivity: "Activities and leisure",
+    catMosque: "Mosques and places of worship", catHealth: "Hospitals and pharmacies", catFuel: "Fuel stations",
+    catServices: "Banks, post offices and services", catTransport: "Taxis and transport", nearMe: "Near me",
+    initialStatus: "Search a destination to see places listed in OpenStreetMap.",
+    discover: "DISCOVER", nextStop: "Your next stop", seeMap: "View map",
+    welcomeTitle: "One Algeria, a thousand possibilities.", welcomeCopy: "Enter a city, town or wilaya to find mapped places and services near your destination.",
+    interactiveMap: "INTERACTIVE MAP", aroundDestination: "Around your destination", backToPlaces: "Back to places",
+    mapSource: "Map and places: © OpenStreetMap contributors. Data depends on available map contributions.",
+    yourNotebook: "YOUR BOOKMARKS", favorites: "Your favourites", yourTrip: "YOUR TRIP", planStay: "Plan your stay",
+    tripLabel: "Destination, dates and trip notes", tripPlaceholder: "E.g. Algiers — June 12–15. Check opening hours before you go.",
+    tripPrivacy: "Your trip is saved only on this device.", placesToVisit: "Places to visit",
+    companion: "YOUR TRAVEL COMPANION", assistant: "DZ TRAVEL assistant", helloTraveler: "Hello, traveller!",
+    assistantIntro: "I can help you explore places found in your search. Choose a destination first so I can answer using available data.",
+    assistantPlaceholder: "What can I do nearby?", sendQuestion: "Send question",
+    assistantPrivacy: "Informational offline assistant: questions are not sent to an AI service.",
+    urgentHelp: "IMMEDIATE HELP", emergencyTitle: "Emergency numbers in Algeria",
+    emergencyWarning: "In immediate danger, call local emergency services. Number availability may depend on region and carrier.",
+    civilProtection: "Civil Protection · rescue and ambulance", nationalPolice: "National Police", gendarmerie: "National Gendarmerie",
+    callNumber: "Call {number}", emergencySource: "Numbers commonly published for Algeria. Check availability with local services. DZ TRAVEL is not a substitute for emergency services.",
+    emergencyNav: "Emergency", footerTagline: "Open data, freer travel.", sources: "Sources",
+    searchesViewed: "Searches consulted on", footerCaveat: "Hours and details are shown only when present in the source. Confirm details with the place before travelling.",
+    footerPrivacy: "Your location is used only when you request it. No account, ad tracker or advertising is enabled.",
+    loading: "Searching for nearby places…", searchingDestination: "Locating destination…",
+    resultOne: "place", resultMany: "places", resultsCount: "{count} {places} within about 12 km", searchedAt: "Consulted {date}",
+    resultsAvailable: "OpenStreetMap results. Displayed information is what is available in the map.",
+    noResults: "No matching places were found in the data queried around this destination.",
+    welcomeLoading: "Loading places…", loadingDescription: "Results come from open data and may vary with map coverage.",
+    searchUnavailable: "Search unavailable", noFavorites: "No favourites yet",
+    noFavoritesCopy: "Save places you are interested in to find them here.",
+    noPlaces: "No places available", noPlacesCopy: "Change the destination or place type and try again.",
+    removeFavorite: "Remove from favourites", addFavorite: "Add to favourites", details: "Details and coordinates", callPlace: "Call {number}",
+    coordinates: "Coordinates: {coords}", hours: "Listed hours: {hours}", phone: "Listed phone: {phone}",
+    sourceOSM: "Source: OpenStreetMap", wikidata: " · Wikidata: {id}", photoFromCommons: "Photo of {name} from Wikimedia Commons",
+    photoCredit: "Photo: Wikimedia Commons (author and licence) ↗", photoCreditOsm: "Photo provided by OpenStreetMap ↗", directions: "Directions ↗", osmData: "OSM data",
+    officialSources: "Official websites:", navExplore: "Explore", navMap: "Map", navFavorites: "Saved", navTrip: "Trip", navAssistant: "Assistant",
+    addToTrip: "+ trip", removeFromTrip: "Remove", addedToTrip: "Place added to your trip on this device.",
+    noAssistantPlaces: "I don't have places to check yet. Search a wilaya or town first; I will use only the map results.",
+    assistantFound: "I found {count} {places} around {place}. Ask me to filter these results by type.",
+    assistantNoResults: "No results are loaded yet. Search a destination so I can help using available data.",
+    assistantNoMatch: "I couldn't find a matching place in the data queried. Try another category or destination; no result doesn't prove a service is absent.",
+    assistantMatches: "Results ({count}): {places}. Confirm hours and availability with the places, where listed.",
+    searchDestinationPrompt: "Enter a wilaya, town or place in Algeria.",
+    invalidDestination: "The destination must contain letters or numbers.",
+    locationPermission: "Requesting access to your location…", locationUnavailable: "Geolocation is unavailable in this browser.",
+    locationDenied: "Location access was denied. You can still search for a destination.",
+    locationError: "Location is unavailable. Check GPS settings and try again.",
+    outsideAlgeria: "The received location is outside Algeria. You can search for a destination instead.",
+    locationStorageError: "Local storage is unavailable on this device.",
+    storageLimited: "The browser limits local storage; this search will continue without saving its delay.",
+    timeout: "The search timed out. Please try again shortly.",
+    connectionError: "Could not connect to the map service. Check your internet connection and try again.",
+    notFound: "Destination not found in Algeria. Try a more specific wilaya or town name.",
+    invalidResponse: "Invalid map response. Please try again later.",
+    noSearchAccess: "Search a destination to see places listed in OpenStreetMap.",
+    networkUnavailable: "Data service unavailable ({status}).",
+    addedToHome: "DZ TRAVEL was added to your home screen.",
+    installHttps: "Installation is unavailable at this address. Open the site over HTTPS.",
+    mapTitle: "Interactive map of places in Algeria",
+    mapFrameTitle: "OpenStreetMap map of nearby places", mapName: "{name} — {category}",
+    categoryRestaurant: "Restaurant", categoryCafe: "Café", categoryFood: "Food", categoryStay: "Accommodation",
+    categoryHealth: "Healthcare", categoryPharmacy: "Pharmacy", categoryWorship: "Place of worship", categoryFuel: "Fuel station",
+    categoryBank: "Bank", categoryPost: "Post office", categoryTaxi: "Taxi", categoryCar: "Car rental",
+    categoryTransport: "Transport", categoryHeritage: "Heritage", categoryNature: "Nature",
+    categoryTourism: "Tourism or accommodation", categoryPlace: "Mapped place",
+    categoryHospital: "Hospital", categoryClinic: "Clinic", categoryDoctor: "Doctor", categoryDentist: "Dentist",
+    categoryAtm: "ATM", categoryPolice: "Police", categoryFire: "Fire station", categoryAdmin: "Administration",
+    categoryLeisure: "Leisure", categoryAttraction: "Attraction", categoryMuseum: "Museum", categoryGallery: "Gallery",
+    categoryViewpoint: "Viewpoint", categoryCamping: "Campsite", categoryBar: "Bar"
+  },
+  ar: {
+    appTitle: "DZ TRAVEL — اكتشف الجزائر", appDescription: "اكتشف الأماكن والخدمات في الجزائر مع DZ TRAVEL.",
+    mainNavigation: "التنقل الرئيسي", languageLabel: "اللغة", install: "تثبيت", heroEyebrow: "دليلك للتنقل", heroTitleStart: "اكتشف الجزائر", heroTitleEnd: "هنا.",
+    heroCopy: "اكتشف الأماكن والخدمات القريبة، من الساحل إلى الصحراء.", openApp: "افتح DZ TRAVEL",
+    searchLabel: "إلى أين تريد الذهاب؟", searchPlaceholder: "ولاية أو بلدية أو مكان", explore: "استكشف",
+    categoryLabel: "ما الذي تبحث عنه؟", catAll: "كل الأماكن القريبة", catStay: "فنادق وإقامة", catFood: "مطاعم ومقاهٍ",
+    catCar: "كراء السيارات والخدمات", catBeach: "شواطئ وطبيعة", catHeritage: "معالم وتاريخ", catActivity: "أنشطة وترفيه",
+    catMosque: "مساجد وأماكن عبادة", catHealth: "مستشفيات وصيدليات", catFuel: "محطات الوقود",
+    catServices: "بنوك وبريد وخدمات", catTransport: "سيارات أجرة ونقل", nearMe: "بالقرب مني",
+    initialStatus: "ابحث عن وجهة لعرض الأماكن المسجلة في OpenStreetMap.",
+    discover: "اكتشف", nextStop: "وجهتك القادمة", seeMap: "عرض الخريطة",
+    welcomeTitle: "الجزائر، وجهات لا تُنسى.", welcomeCopy: "أدخل اسم مدينة أو بلدية أو ولاية للعثور على الأماكن والخدمات القريبة.",
+    interactiveMap: "خريطة تفاعلية", aroundDestination: "بالقرب من وجهتك", backToPlaces: "العودة إلى الأماكن",
+    mapSource: "الخريطة والأماكن: © مساهمو OpenStreetMap. تعتمد البيانات على المساهمات المتاحة.",
+    yourNotebook: "قائمتك", favorites: "أماكنك المفضلة", yourTrip: "رحلتك", planStay: "خطط لإقامتك",
+    tripLabel: "الوجهة والتواريخ وملاحظات الرحلة", tripPlaceholder: "مثال: الجزائر العاصمة — من 12 إلى 15 يونيو. تحقق من أوقات العمل قبل الذهاب.",
+    tripPrivacy: "تُحفظ رحلتك على هذا الجهاز فقط.", placesToVisit: "أماكن للزيارة",
+    companion: "رفيق رحلتك", assistant: "مساعد DZ TRAVEL", helloTraveler: "مرحباً أيها المسافر!",
+    assistantIntro: "يمكنني مساعدتك في استكشاف الأماكن التي وجدتها. اختر وجهة أولاً للحصول على إجابات من البيانات المتاحة.",
+    assistantPlaceholder: "ماذا يمكنني أن أفعل بالقرب مني؟", sendQuestion: "إرسال السؤال",
+    assistantPrivacy: "مساعد معلوماتي دون اتصال: لا تُرسل الأسئلة إلى خدمة ذكاء اصطناعي.",
+    urgentHelp: "مساعدة عاجلة", emergencyTitle: "أرقام الطوارئ في الجزائر",
+    emergencyWarning: "في حالة الخطر الفوري، اتصل بخدمات الطوارئ المحلية. قد يختلف توفر الأرقام حسب المنطقة ومشغل الهاتف.",
+    civilProtection: "الحماية المدنية · الإنقاذ والإسعاف", nationalPolice: "الشرطة الوطنية", gendarmerie: "الدرك الوطني",
+    callNumber: "اتصل بـ {number}", emergencySource: "أرقام متداولة في الجزائر. تحقق من توفرها لدى الخدمات المحلية. لا يغني DZ TRAVEL عن خدمات الطوارئ.",
+    emergencyNav: "الطوارئ", footerTagline: "بيانات مفتوحة ورحلات أكثر حرية.", sources: "المصادر",
+    searchesViewed: "تاريخ البحث", footerCaveat: "تُعرض أوقات العمل والتفاصيل عند توفرها في المصدر فقط. تحقق من المعلومات قبل التنقل.",
+    footerPrivacy: "لا يُستخدم موقعك إلا بطلب منك. لا يوجد حساب أو تتبع إعلاني أو إعلانات.",
+    loading: "جارٍ البحث عن الأماكن القريبة…", searchingDestination: "جارٍ تحديد الوجهة…",
+    resultOne: "مكان", resultMany: "أماكن", resultsCount: "{count} {places} على بُعد نحو 12 كم", searchedAt: "تاريخ الاطلاع: {date}",
+    resultsAvailable: "النتائج من OpenStreetMap. تُعرض المعلومات المتاحة في الخريطة فقط.",
+    noResults: "لم يتم العثور على أماكن مطابقة في البيانات التي تم البحث فيها حول هذه الوجهة.",
+    welcomeLoading: "جارٍ تحميل الأماكن…", loadingDescription: "تأتي النتائج من بيانات مفتوحة وقد تختلف حسب تغطية الخريطة.",
+    searchUnavailable: "البحث غير متاح", noFavorites: "لا توجد أماكن مفضلة بعد",
+    noFavoritesCopy: "احفظ الأماكن التي تهمك للعثور عليها هنا.",
+    noPlaces: "لا توجد أماكن متاحة", noPlacesCopy: "غيّر الوجهة أو نوع المكان ثم حاول مجدداً.",
+    removeFavorite: "إزالة من المفضلة", addFavorite: "أضف إلى المفضلة", details: "التفاصيل والإحداثيات", callPlace: "اتصل بـ {number}",
+    coordinates: "الإحداثيات: {coords}", hours: "أوقات العمل المسجلة: {hours}", phone: "رقم الهاتف المسجل: {phone}",
+    sourceOSM: "المصدر: OpenStreetMap", wikidata: " · Wikidata: {id}", photoFromCommons: "صورة {name} من Wikimedia Commons",
+    photoCredit: "الصورة: Wikimedia Commons (المؤلف والترخيص) ↗", photoCreditOsm: "صورة مقدمة من OpenStreetMap ↗", directions: "الاتجاهات ↗", osmData: "بيانات OSM",
+    officialSources: "المواقع الرسمية:", navExplore: "استكشف", navMap: "الخريطة", navFavorites: "المفضلة", navTrip: "الرحلة", navAssistant: "المساعد",
+    addToTrip: "+ الرحلة", removeFromTrip: "إزالة", addedToTrip: "تمت إضافة المكان إلى رحلتك على هذا الجهاز.",
+    noAssistantPlaces: "لا توجد أماكن للبحث بعد. ابحث أولاً عن ولاية أو بلدية؛ سأستخدم نتائج الخريطة فقط.",
+    assistantFound: "وجدت {count} {places} حول {place}. اطلب مني تصفية النتائج حسب النوع.",
+    assistantNoResults: "لا توجد نتائج محملة بعد. ابحث عن وجهة لأساعدك باستخدام البيانات المتاحة.",
+    assistantNoMatch: "لم أجد مكاناً مطابقاً في البيانات التي تم البحث فيها. جرّب فئة أو وجهة أخرى؛ عدم ظهور نتيجة لا يعني عدم وجود الخدمة.",
+    assistantMatches: "النتائج ({count}): {places}. تحقق من أوقات العمل والتوفر عند توفرها.",
+    searchDestinationPrompt: "أدخل اسم ولاية أو بلدية أو مكان في الجزائر.",
+    invalidDestination: "يجب أن يحتوي اسم الوجهة على حروف أو أرقام.",
+    locationPermission: "جارٍ طلب الوصول إلى موقعك…", locationUnavailable: "تحديد الموقع غير متاح في هذا المتصفح.",
+    locationDenied: "تم رفض الوصول إلى الموقع. يمكنك البحث عن وجهة بدلاً من ذلك.",
+    locationError: "الموقع غير متاح. تحقق من إعدادات GPS ثم حاول مجدداً.",
+    outsideAlgeria: "الموقع المحدد خارج الجزائر. يمكنك البحث عن وجهة بدلاً من ذلك.",
+    locationStorageError: "التخزين المحلي غير متاح على هذا الجهاز.",
+    storageLimited: "يحد المتصفح من التخزين المحلي؛ سيستمر البحث دون حفظ مدة الانتظار.",
+    timeout: "انتهت مهلة البحث. حاول مجدداً بعد قليل.",
+    connectionError: "تعذر الاتصال بخدمة الخرائط. تحقق من الإنترنت وحاول مجدداً.",
+    notFound: "لم يتم العثور على الوجهة في الجزائر. جرّب اسماً أدق للولاية أو البلدية.",
+    invalidResponse: "استجابة الخريطة غير صالحة. حاول مجدداً لاحقاً.",
+    noSearchAccess: "ابحث عن وجهة لعرض الأماكن المسجلة في OpenStreetMap.",
+    networkUnavailable: "خدمة البيانات غير متاحة ({status}).",
+    addedToHome: "تمت إضافة DZ TRAVEL إلى الشاشة الرئيسية.",
+    installHttps: "التثبيت غير متاح على هذا العنوان. افتح الموقع عبر HTTPS.",
+    mapTitle: "خريطة تفاعلية للأماكن في الجزائر",
+    mapFrameTitle: "خريطة OpenStreetMap للأماكن القريبة", mapName: "{name} — {category}",
+    categoryRestaurant: "مطعم", categoryCafe: "مقهى", categoryFood: "مأكولات", categoryStay: "إقامة",
+    categoryHealth: "صحة", categoryPharmacy: "صيدلية", categoryWorship: "مكان عبادة", categoryFuel: "محطة وقود",
+    categoryBank: "بنك", categoryPost: "مكتب بريد", categoryTaxi: "سيارة أجرة", categoryCar: "كراء السيارات",
+    categoryTransport: "نقل", categoryHeritage: "تراث", categoryNature: "طبيعة",
+    categoryTourism: "سياحة أو إقامة", categoryPlace: "مكان مسجل",
+    categoryHospital: "مستشفى", categoryClinic: "عيادة", categoryDoctor: "طبيب", categoryDentist: "طبيب أسنان",
+    categoryAtm: "موزع آلي", categoryPolice: "شرطة", categoryFire: "إطفاء", categoryAdmin: "إدارة",
+    categoryLeisure: "ترفيه", categoryAttraction: "مَعْلَم سياحي", categoryMuseum: "متحف", categoryGallery: "معرض",
+    categoryViewpoint: "نقطة مشاهدة", categoryCamping: "مخيم", categoryBar: "مقهى"
+  }
+};
+const CATEGORY_TRANSLATIONS = {
+  "Tous les lieux": "catAll", "Hébergements": "catStay", "Restaurants et cafés": "catFood",
+  "Services automobiles": "catCar", "Plages et nature": "catBeach", "Patrimoine et histoire": "catHeritage",
+  "Activités et loisirs": "catActivity", "Mosquées et lieux de culte": "catMosque", "Santé": "catHealth",
+  "Stations-service": "catFuel", "Services et administrations": "catServices", "Transports": "catTransport",
+  "Hébergement ou tourisme": "categoryTourism", "Patrimoine": "categoryHeritage", "Nature": "categoryNature",
+  "Restaurant": "categoryRestaurant", "Café": "categoryCafe", "Restauration": "categoryFood",
+  "Hébergement": "categoryStay", "Santé": "categoryHealth", "Pharmacie": "categoryPharmacy",
+  "Lieu de culte": "categoryWorship", "Station-service": "categoryFuel", "Banque": "categoryBank",
+  "Bureau de poste": "categoryPost", "Taxi": "categoryTaxi", "Location de voiture": "categoryCar",
+  "Transport": "categoryTransport", "Lieu répertorié": "categoryPlace",
+  "Hôpital": "categoryHospital", "Clinique": "categoryClinic", "Médecin": "categoryDoctor", "Dentiste": "categoryDentist",
+  "Distributeur": "categoryAtm", "Police": "categoryPolice", "Pompiers": "categoryFire", "Administration": "categoryAdmin",
+  "Loisirs": "categoryLeisure", "Attraction": "categoryAttraction", "Musée": "categoryMuseum", "Galerie": "categoryGallery",
+  "Point de vue": "categoryViewpoint", "Camping": "categoryCamping", "Bar": "categoryBar"
+};
+let currentLanguage = ["fr", "ar", "en"].includes(parseStored(STORAGE.language, "fr")) ? parseStored(STORAGE.language, "fr") : "fr";
+
+function t(key, params = {}) {
+  const template = I18N[currentLanguage]?.[key] || I18N.fr[key] || key;
+  return template.replace(/\{([a-z]+)\}/g, (_, name) => String(params[name] ?? ""));
+}
+
+function osmPhoto(value) {
+  const candidate = text(value, 500);
+  if (/^File:/i.test(candidate)) return commonsPhoto(candidate);
+  try {
+    const url = new URL(candidate);
+    if (url.protocol === "https:" && ["commons.wikimedia.org", "upload.wikimedia.org"].includes(url.hostname)) return url.href;
+  } catch {
+    return "";
+  }
+  return "";
+}
+
+function languageLocale() {
+  return { fr: "fr-DZ", ar: "ar-DZ", en: "en-DZ" }[currentLanguage];
+}
+
+function displayPlaceName(place) {
+  const names = place.names || {};
+  return text(names[currentLanguage] || place.name || names.fr || names.ar || names.en, 160);
+}
+
+function translatedCategory(category) {
+  const key = CATEGORY_TRANSLATIONS[category];
+  return key ? t(key) : text(category, 80);
+}
+
+function applyLanguage() {
+  document.documentElement.lang = currentLanguage;
+  document.documentElement.dir = currentLanguage === "ar" ? "rtl" : "ltr";
+  document.title = t("appTitle");
+  document.querySelector('meta[name="description"]').content = t("appDescription");
+  document.querySelectorAll("[data-i18n]").forEach(node => {
+    node.textContent = t(node.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(node => {
+    node.placeholder = t(node.dataset.i18nPlaceholder);
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach(node => {
+    node.setAttribute("aria-label", t(node.dataset.i18nAria));
+  });
+  document.querySelector("#language-select").value = currentLanguage;
+  document.querySelector("#language-select").setAttribute("aria-label", t("languageLabel"));
+  document.querySelector("#map").setAttribute("aria-label", t("mapTitle"));
+  document.querySelectorAll(".call-button").forEach(button => {
+    const number = button.getAttribute("href").replace(/^tel:/, "");
+    button.textContent = t("callNumber", { number });
+  });
+  const updated = document.querySelector("#updated-at");
+  if (updated.textContent !== "—") {
+    const timestamp = new Date(updated.dataset.timestamp || Date.now());
+    updated.textContent = timestamp.toLocaleString(languageLocale(), { dateStyle: "short", timeStyle: "short" });
+  }
+  if (hasSearched) renderPlaces(elements.results, currentPlaces, "results");
+  else elements.results.replaceChildren(makeWelcome(t("welcomeTitle"), t("welcomeCopy")));
+  renderPlaces(document.querySelector("#saved-content"), readFavorites(), "favorites");
+  renderTrip();
+  if (leafletMap) updateMap();
+  setStatus(currentPlaces.length ? t("resultsAvailable") : t("noSearchAccess"));
+}
+
 const categoryConfig = {
   all: { label: "Tous les lieux", icon: "✳", filters: ['amenity~"^(restaurant|cafe|fast_food|bar|pub|hotel|hospital|clinic|doctors|pharmacy|dentist|place_of_worship|fuel|bank|atm|post_office|police|fire_station|townhall|bus_station|taxi|car_rental|marketplace|library|theatre|cinema|arts_centre|community_centre)$"', 'tourism~"^(hotel|hostel|guest_house|motel|camp_site|attraction|museum|gallery|viewpoint|information|alpine_hut)$"', 'historic~".+"', 'leisure~"^(beach_resort|marina|park|nature_reserve|water_park|sports_centre|stadium|playground|swimming_pool)$"', 'natural~"^(beach|hot_spring|waterfall|cave_entrance|peak)$"'] },
   stay: { label: "Hébergements", icon: "⌂", filters: ['tourism~"^(hotel|hostel|guest_house|motel|camp_site|alpine_hut)$"', 'amenity="hotel"'] },
@@ -30,6 +340,7 @@ const elements = {
 let currentPlaces = [];
 let origin = null;
 let destinationName = "";
+let hasSearched = false;
 let leafletMap = null;
 let mapMarkers = [];
 let installPrompt = null;
@@ -52,7 +363,7 @@ function saveStored(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    setStatus("Le stockage local est indisponible sur cet appareil.", true);
+    setStatus(t("locationStorageError"), true);
   }
 }
 
@@ -70,11 +381,11 @@ async function fetchJson(url, options = {}) {
   const timeout = window.setTimeout(() => controller.abort(), 25000);
   try {
     const response = await fetch(url, { ...options, signal: controller.signal, headers: { Accept: "application/json", ...options.headers } });
-    if (!response.ok) throw new Error(`Service de données indisponible (${response.status}).`);
+    if (!response.ok) throw new Error(t("networkUnavailable", { status: response.status }));
     return await response.json();
   } catch (error) {
-    if (error.name === "AbortError") throw new Error("La recherche a expiré. Réessayez dans un instant.");
-    if (error instanceof TypeError) throw new Error("Connexion impossible au service cartographique. Vérifiez Internet et réessayez.");
+    if (error.name === "AbortError") throw new Error(t("timeout"));
+    if (error instanceof TypeError) throw new Error(t("connectionError"));
     throw error;
   } finally {
     clearTimeout(timeout);
@@ -87,14 +398,14 @@ async function respectServiceLimit(service) {
   try {
     previous = Math.max(previous, Number(localStorage.getItem(key)) || 0);
   } catch {
-    setStatus("Le navigateur limite le stockage local ; cette recherche continue sans mémoriser son délai.");
+    setStatus(t("storageLimited"));
   }
   const requestAt = Math.max(Date.now(), previous + 1100);
   lastRequest[service] = requestAt;
   try {
     localStorage.setItem(key, String(requestAt));
   } catch {
-    setStatus("Le navigateur limite le stockage local ; cette recherche continue sans mémoriser son délai.");
+    setStatus(t("storageLimited"));
   }
   if (requestAt > Date.now()) await wait(requestAt - Date.now());
 }
@@ -117,8 +428,13 @@ function cleanPlace(feature) {
   const id = `${feature.type || "node"}/${String(feature.id || "").slice(0, 40)}`;
   return {
     id, name, category, icon: categoryConfig[categoryKey]?.icon || "✳",
+    names: {
+      fr: text(tags["name:fr"] || tags["official_name:fr"], 160),
+      ar: text(tags["name:ar"] || tags["official_name:ar"], 160),
+      en: text(tags["name:en"] || tags["official_name:en"] || tags.int_name, 160)
+    },
     address, lat: coordinates.lat, lon: coordinates.lon,
-    openingHours: text(tags.opening_hours, 160), phone: text(tags.phone || tags["contact:phone"], 80),
+    openingHours: text(tags.opening_hours, 160), phone: safePhone(tags.phone || tags["contact:phone"]),
     website: safeWebsite(tags.website || tags["contact:website"]), source: "OpenStreetMap",
     consultedAt: new Date().toISOString(), tags: safeTags(tags)
   };
@@ -134,40 +450,68 @@ function safeWebsite(value) {
   }
 }
 
+function safePhone(value) {
+  const phone = text(value, 80);
+  if (!phone || !/^\+?[\d\s()./-]+$/.test(phone)) return "";
+  return phone;
+}
+
 function safeTags(tags) {
-  const allowed = ["tourism", "amenity", "historic", "natural", "leisure", "shop", "railway", "public_transport", "religion", "denomination", "cuisine", "wheelchair", "wikidata", "wikipedia", "wikimedia_commons"];
-  return Object.fromEntries(allowed.filter(key => typeof tags[key] === "string").map(key => [key, text(tags[key], 100)]));
+  const allowed = ["tourism", "amenity", "historic", "natural", "leisure", "shop", "railway", "public_transport", "religion", "denomination", "cuisine", "wheelchair", "wikidata", "wikipedia", "wikimedia_commons", "image"];
+  return Object.fromEntries(allowed.filter(key => typeof tags[key] === "string").map(key => [key, text(tags[key], key === "image" ? 500 : 160)]));
 }
 
 function categoryFromTags(tags) {
-  if (tags.tourism) return "Hébergement ou tourisme";
+  if (tags.tourism) {
+    const tourism = {
+      hotel: "Hébergement", hostel: "Hébergement", guest_house: "Hébergement", motel: "Hébergement",
+      camp_site: "Camping", attraction: "Attraction", museum: "Musée", gallery: "Galerie", viewpoint: "Point de vue"
+    };
+    return tourism[tags.tourism] || "Hébergement ou tourisme";
+  }
   if (tags.historic) return "Patrimoine";
   if (tags.natural) return "Nature";
   const lookup = {
-    restaurant: "Restaurant", cafe: "Café", fast_food: "Restauration", hotel: "Hébergement",
-    hospital: "Santé", clinic: "Santé", pharmacy: "Pharmacie", place_of_worship: "Lieu de culte",
-    fuel: "Station-service", bank: "Banque", post_office: "Bureau de poste", taxi: "Taxi",
-    car_rental: "Location de voiture", bus_station: "Transport", museum: "Culture"
+    restaurant: "Restaurant", cafe: "Café", fast_food: "Restauration", food_court: "Restauration",
+    bar: "Bar", pub: "Bar", hotel: "Hébergement", hospital: "Hôpital", clinic: "Clinique",
+    doctors: "Médecin", dentist: "Dentiste", pharmacy: "Pharmacie", place_of_worship: "Lieu de culte",
+    fuel: "Station-service", bank: "Banque", atm: "Distributeur", post_office: "Bureau de poste",
+    police: "Police", fire_station: "Pompiers", townhall: "Administration", courthouse: "Administration",
+    taxi: "Taxi", car_rental: "Location de voiture", bus_station: "Transport", ferry_terminal: "Transport",
+    theatre: "Loisirs", cinema: "Loisirs", arts_centre: "Loisirs", library: "Loisirs"
   };
-  return lookup[tags.amenity] || tags.leisure || "Lieu répertorié";
+  if (lookup[tags.amenity]) return lookup[tags.amenity];
+  if (tags.leisure) return "Loisirs";
+  return "Lieu répertorié";
 }
 
 async function geocode(query) {
   await respectServiceLimit("nominatim");
-  const params = new URLSearchParams({ q: `${query}, Algérie`, format: "jsonv2", limit: "5", countrycodes: "dz", addressdetails: "1", extratags: "1" });
+  const params = new URLSearchParams({
+    q: `${query}, Algérie`, format: "jsonv2", limit: "5", countrycodes: "dz",
+    addressdetails: "1", extratags: "1", namedetails: "1", "accept-language": currentLanguage
+  });
   const results = await fetchJson(`${NOMINATIM_URL}?${params}`);
   const match = results.find(item => {
     const point = getCoordinates(item);
     return point && item.addresstype !== "country";
   });
-  if (!match) throw new Error("Destination introuvable en Algérie. Essayez un nom de wilaya ou de commune plus précis.");
-  const point = { lat: Number(match.lat), lon: Number(match.lon), name: text(match.name || match.display_name.split(",")[0], 120) };
+  if (!match) throw new Error(t("notFound"));
+  const placeNames = match.namedetails || {};
+  const point = { lat: Number(match.lat), lon: Number(match.lon), name: text(placeNames[`name:${currentLanguage}`] || match.name || match.display_name.split(",")[0], 120) };
   const poiClasses = ["amenity", "tourism", "historic", "natural", "leisure", "shop", "railway", "public_transport"];
   if (poiClasses.includes(match.class) && match.osm_type && match.osm_id) {
     const tags = { ...(match.extratags || {}), [match.class]: match.type };
     point.place = {
       id: `${match.osm_type}/${String(match.osm_id).slice(0, 40)}`,
       name: point.name, category: categoryFromTags(tags), icon: categoryConfig[elements.category.value]?.icon || "✳",
+      names: {
+        fr: text(placeNames["name:fr"] || placeNames["official_name:fr"], 160),
+        ar: text(placeNames["name:ar"] || placeNames["official_name:ar"], 160),
+        en: text(placeNames["name:en"] || placeNames["official_name:en"] || placeNames.int_name, 160)
+      },
+      phone: safePhone(tags.phone || tags["contact:phone"]),
+      openingHours: text(tags.opening_hours, 160),
       address: text(match.display_name, 240), lat: point.lat, lon: point.lon, source: "OpenStreetMap",
       consultedAt: new Date().toISOString(), tags: safeTags(tags)
     };
@@ -182,7 +526,7 @@ async function findPlaces(point) {
   const query = `[out:json][timeout:20];(${filters});out tags center ${MAX_RESULTS};`;
   const body = new URLSearchParams({ data: query });
   const data = await fetchJson(OVERPASS_URL, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" }, body });
-  if (!Array.isArray(data.elements)) throw new Error("Réponse cartographique invalide. Réessayez plus tard.");
+  if (!Array.isArray(data.elements)) throw new Error(t("invalidResponse"));
   const unique = new Map();
   for (const feature of data.elements) {
     const place = cleanPlace(feature);
@@ -199,29 +543,34 @@ function distanceKm(a, b) {
 }
 
 async function performSearch(point, placeName, isNearby = false, namedPlace = null) {
+  hasSearched = true;
   origin = point;
   destinationName = placeName;
   elements.destination.value = isNearby ? "" : placeName;
-  setStatus("Recherche des lieux disponibles à proximité…");
-  elements.results.replaceChildren(makeWelcome("Chargement des lieux…", "Les résultats proviennent de données ouvertes et peuvent varier selon la couverture cartographique."));
+  setStatus(t("loading"));
+  elements.results.replaceChildren(makeWelcome(t("welcomeLoading"), t("loadingDescription")));
   try {
     currentPlaces = await findPlaces(point);
     if (namedPlace && !currentPlaces.some(place => place.id === namedPlace.id)) currentPlaces.push(namedPlace);
-    elements.resultsTitle.textContent = placeName ? `Autour de ${placeName}` : "Autour de vous";
+    elements.resultsTitle.textContent = placeName
+      ? (currentLanguage === "ar" ? `بالقرب من ${placeName}` : currentLanguage === "en" ? `Around ${placeName}` : `Autour de ${placeName}`)
+      : t("nearMe");
     elements.resultsMeta.replaceChildren();
     const count = document.createElement("span");
-    count.textContent = `${currentPlaces.length} lieu${currentPlaces.length === 1 ? "" : "x"} dans un rayon d'environ 12 km`;
+    count.textContent = t("resultsCount", { count: currentPlaces.length, places: t(currentPlaces.length === 1 ? "resultOne" : "resultMany") });
     const timestamp = document.createElement("span");
-    timestamp.textContent = `Consulté le ${new Date().toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}`;
+    const consulted = new Date();
+    timestamp.textContent = t("searchedAt", { date: consulted.toLocaleString(languageLocale(), { dateStyle: "short", timeStyle: "short" }) });
     elements.resultsMeta.append(count, timestamp);
-    elements.updatedAt.textContent = new Date().toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+    elements.updatedAt.dataset.timestamp = consulted.toISOString();
+    elements.updatedAt.textContent = consulted.toLocaleString(languageLocale(), { dateStyle: "short", timeStyle: "short" });
     renderPlaces(elements.results, currentPlaces, "results");
-    setStatus(currentPlaces.length ? "Résultats OpenStreetMap. Les informations affichées sont celles disponibles dans la carte." : "Aucun lieu correspondant n'a été trouvé dans les données consultées autour de cette destination.");
+    setStatus(currentPlaces.length ? t("resultsAvailable") : t("noResults"));
     updateMap();
     updateAssistantIntro();
   } catch (error) {
     setStatus(error.message || "La recherche a échoué. Réessayez plus tard.", true);
-    elements.results.replaceChildren(makeWelcome("Recherche indisponible", error.message || "Le service cartographique n'a pas pu répondre."));
+    elements.results.replaceChildren(makeWelcome(t("searchUnavailable"), error.message || t("connectionError")));
   }
 }
 
@@ -242,7 +591,7 @@ function makeWelcome(title, description) {
 function renderPlaces(target, places, mode) {
   target.replaceChildren();
   if (!places.length) {
-    target.append(makeWelcome(mode === "favorites" ? "Aucun favori pour le moment" : "Aucun lieu disponible", mode === "favorites" ? "Enregistrez les lieux qui vous intéressent pour les retrouver ici." : "Modifiez la destination ou le type de lieu, puis réessayez."));
+    target.append(makeWelcome(mode === "favorites" ? t("noFavorites") : t("noPlaces"), mode === "favorites" ? t("noFavoritesCopy") : t("noPlacesCopy")));
     return;
   }
   for (const place of places) target.append(makePlaceCard(place, mode));
@@ -260,9 +609,9 @@ function makePlaceCard(place, mode) {
   const heading = document.createElement("div");
   heading.className = "place-heading";
   const title = document.createElement("h3");
-  title.textContent = text(place.name, 160);
+  title.textContent = displayPlaceName(place);
   const sub = document.createElement("p");
-  sub.textContent = text(place.category, 80);
+  sub.textContent = translatedCategory(place.category);
   heading.append(title, sub);
   top.append(symbol, heading);
   if (mode !== "trip") {
@@ -270,7 +619,7 @@ function makePlaceCard(place, mode) {
     favButton.type = "button";
     const isFavorite = readFavorites().some(item => item.id === place.id);
     favButton.className = `favorite-button${isFavorite ? " is-favorite" : ""}`;
-    favButton.setAttribute("aria-label", isFavorite ? "Retirer des favoris" : "Ajouter aux favoris");
+    favButton.setAttribute("aria-label", isFavorite ? t("removeFavorite") : t("addFavorite"));
     favButton.textContent = isFavorite ? "♥" : "♡";
     favButton.addEventListener("click", () => toggleFavorite(place));
     top.append(favButton);
@@ -280,48 +629,57 @@ function makePlaceCard(place, mode) {
   address.className = "place-address";
   const distance = origin ? `${distanceKm(origin, place).toFixed(1)} km · ` : "";
   address.textContent = `${distance}${place.address || `${place.lat.toFixed(5)}, ${place.lon.toFixed(5)}`}`;
-  const photoUrl = place.tags?.wikimedia_commons ? commonsPhoto(place.tags.wikimedia_commons) : "";
+  const photoUrl = place.tags?.wikimedia_commons ? commonsPhoto(place.tags.wikimedia_commons) : osmPhoto(place.tags?.image);
   if (photoUrl) {
     const photo = document.createElement("img");
     photo.className = "place-photo";
-    photo.src = photoUrl;
-    photo.alt = `Photo de ${text(place.name, 120)} depuis Wikimedia Commons`;
+    photo.alt = place.tags?.wikimedia_commons
+      ? t("photoFromCommons", { name: displayPlaceName(place) })
+      : displayPlaceName(place);
     photo.loading = "lazy";
     photo.referrerPolicy = "no-referrer";
     const photoCredit = document.createElement("a");
     photoCredit.className = "photo-credit";
-    photoCredit.href = commonsPage(place.tags.wikimedia_commons);
+    photoCredit.href = place.tags?.wikimedia_commons ? commonsPage(place.tags.wikimedia_commons) : photoUrl;
     photoCredit.target = "_blank";
     photoCredit.rel = "noopener noreferrer";
-    photoCredit.textContent = "Photo : Wikimedia Commons (auteur et licence) ↗";
+    photoCredit.textContent = place.tags?.wikimedia_commons ? t("photoCredit") : t("photoCreditOsm");
     photo.addEventListener("error", () => {
       photo.remove();
       photoCredit.remove();
     }, { once: true });
     card.append(photo, photoCredit);
+    photo.src = photoUrl;
   }
   card.append(address);
+  if (place.phone && /^\+?[\d\s().-]+$/.test(place.phone)) {
+    const call = document.createElement("a");
+    call.className = "place-call";
+    call.href = `tel:${place.phone.replace(/[^\d+]/g, "")}`;
+    call.textContent = `☎ ${t("callPlace", { number: place.phone })}`;
+    card.append(call);
+  }
   const details = document.createElement("details");
   details.className = "place-details";
   const summary = document.createElement("summary");
-  summary.textContent = "Détails et coordonnées";
+  summary.textContent = t("details");
   details.append(summary);
   const coords = document.createElement("p");
-  coords.textContent = `Coordonnées : ${place.lat.toFixed(5)}, ${place.lon.toFixed(5)}`;
+  coords.textContent = t("coordinates", { coords: `${place.lat.toFixed(5)}, ${place.lon.toFixed(5)}` });
   details.append(coords);
   if (place.openingHours) {
     const hours = document.createElement("p");
-    hours.textContent = `Horaires renseignés : ${place.openingHours}`;
+    hours.textContent = t("hours", { hours: place.openingHours });
     details.append(hours);
   }
-  if (place.phone) {
+  if (place.phone && !/^\+?[\d\s().-]+$/.test(place.phone)) {
     const phone = document.createElement("p");
-    phone.textContent = `Téléphone renseigné : ${place.phone}`;
+    phone.textContent = t("phone", { phone: place.phone });
     details.append(phone);
   }
   if (Object.keys(place.tags || {}).length) {
     const source = document.createElement("p");
-    source.textContent = `Source : OpenStreetMap${place.tags.wikidata ? ` · Wikidata : ${place.tags.wikidata}` : ""}`;
+    source.textContent = `${t("sourceOSM")}${place.tags.wikidata ? t("wikidata", { id: place.tags.wikidata }) : ""}`;
     details.append(source);
   }
   card.append(details);
@@ -331,23 +689,23 @@ function makePlaceCard(place, mode) {
   directions.href = `https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${origin?.lat ?? place.lat}%2C${origin?.lon ?? place.lon}%3B${place.lat}%2C${place.lon}`;
   directions.target = "_blank";
   directions.rel = "noopener noreferrer";
-  directions.textContent = "Itinéraire ↗";
+  directions.textContent = t("directions");
   const attribution = document.createElement("span");
   attribution.className = "source-tag";
-  attribution.textContent = "Données OSM";
+  attribution.textContent = t("osmData");
   actions.append(directions, attribution);
   if (mode === "results" && !readTrip().some(item => item.id === place.id)) {
     const add = document.createElement("button");
     add.className = "trip-remove";
     add.type = "button";
-    add.textContent = "+ séjour";
+    add.textContent = t("addToTrip");
     add.addEventListener("click", () => addToTrip(place));
     actions.append(add);
   } else if (mode === "trip") {
     const remove = document.createElement("button");
     remove.className = "trip-remove";
     remove.type = "button";
-    remove.textContent = "Retirer";
+    remove.textContent = t("removeFromTrip");
     remove.addEventListener("click", () => removeFromTrip(place.id));
     actions.append(remove);
   }
@@ -416,7 +774,7 @@ function initializeMap() {
     if (!elements.map.querySelector(".map-fallback")) {
       const frame = document.createElement("iframe");
       frame.className = "map-fallback";
-      frame.title = "Carte OpenStreetMap des environs";
+      frame.title = t("mapFrameTitle");
       frame.loading = "lazy";
       frame.referrerPolicy = "no-referrer";
       elements.map.append(frame);
@@ -451,7 +809,7 @@ function updateMap() {
   for (const place of currentPlaces) {
     const marker = L.marker([place.lat, place.lon]).addTo(leafletMap);
     const label = document.createElement("span");
-    label.textContent = `${place.name} — ${place.category}`;
+    label.textContent = t("mapName", { name: displayPlaceName(place), category: translatedCategory(place.category) });
     marker.bindPopup(label);
     mapMarkers.push(marker);
   }
@@ -463,6 +821,7 @@ function selectView(view) {
   document.querySelector("#saved-section").hidden = view !== "saved";
   document.querySelector("#trip-section").hidden = view !== "trip";
   document.querySelector("#assistant-section").hidden = view !== "assistant";
+  document.querySelector("#emergency-section").hidden = view !== "emergency";
   document.querySelector(".hero").hidden = view !== "explore";
   document.querySelectorAll(".nav-item").forEach(button => button.classList.toggle("active", button.dataset.view === view));
   if (view === "map") {
@@ -478,36 +837,40 @@ function selectView(view) {
 
 function updateAssistantIntro() {
   elements.assistantAnswer.textContent = currentPlaces.length
-    ? `J'ai trouvé ${currentPlaces.length} lieu${currentPlaces.length === 1 ? "" : "x"} répertorié${currentPlaces.length === 1 ? "" : "s"} autour de ${destinationName || "votre position"}. Demandez-moi de filtrer ces résultats par type.`
-    : "Aucun résultat n'est actuellement chargé. Recherchez une destination pour que je puisse vous aider à partir des données disponibles.";
+    ? t("assistantFound", { count: currentPlaces.length, places: t(currentPlaces.length === 1 ? "resultOne" : "resultMany"), place: destinationName || t("nearMe") })
+    : t("assistantNoResults");
 }
 
 function answerAssistant(question) {
-  if (!currentPlaces.length) return "Je n'ai pas encore de lieux à consulter. Recherchez d'abord une wilaya ou une commune ; je m'appuierai uniquement sur les résultats cartographiques obtenus.";
+  if (!currentPlaces.length) return t("noAssistantPlaces");
   const q = question.toLocaleLowerCase("fr");
-  const terms = q.includes("manger") || q.includes("restaurant") || q.includes("café") ? ["restaurant", "café", "restauration"] :
-    q.includes("hôtel") || q.includes("dormir") || q.includes("loger") ? ["hébergement", "hôtel", "hostel"] :
-    q.includes("plage") || q.includes("nature") ? ["nature", "plage"] :
-    q.includes("santé") || q.includes("pharmacie") ? ["santé", "pharmacie"] : [];
+  const terms = ["manger", "restaurant", "café", "cafe", "eat", "food", "مطعم", "أكل", "مقهى"].some(term => q.includes(term))
+    ? ["restaurant", "café", "restauration", "bar"] :
+    ["hôtel", "hotel", "dormir", "loger", "accommodation", "sleep", "فندق", "إقامة"].some(term => q.includes(term))
+      ? ["hébergement", "hôtel", "hostel"] :
+      ["plage", "nature", "beach", "park", "شاطئ", "طبيعة"].some(term => q.includes(term))
+        ? ["nature", "plage"] :
+        ["santé", "pharmacie", "health", "hospital", "pharmacy", "صحة", "مستشفى", "صيدلية"].some(term => q.includes(term))
+          ? ["santé", "pharmacie", "hôpital", "clinique"] : [];
   const matches = terms.length ? currentPlaces.filter(place => terms.some(term => place.category.toLocaleLowerCase("fr").includes(term))) : currentPlaces;
-  if (!matches.length) return "Je ne trouve pas de lieu correspondant dans les données consultées. Essayez une autre catégorie ou une autre destination ; l'absence de résultat ne confirme pas l'absence de service.";
-  const selection = matches.slice(0, 5).map(place => place.name).join(", ");
-  return `${matches.length} lieu${matches.length === 1 ? "" : "x"} trouvé${matches.length === 1 ? "" : "s"}${terms.length ? ` pour cette demande` : ` autour de ${destinationName || "vous"}`} : ${selection}. Vérifiez les horaires et disponibilités auprès des lieux, lorsqu'ils sont renseignés.`;
+  if (!matches.length) return t("assistantNoMatch");
+  const selection = matches.slice(0, 5).map(displayPlaceName).join(", ");
+  return t("assistantMatches", { count: matches.length, places: selection });
 }
 
 elements.form.addEventListener("submit", async event => {
   event.preventDefault();
   const query = text(elements.destination.value, 120);
   if (!query) {
-    setStatus("Saisissez une wilaya, une commune ou un lieu en Algérie.", true);
+    setStatus(t("searchDestinationPrompt"), true);
     elements.destination.focus();
     return;
   }
   if (!/[\p{L}\p{N}]/u.test(query)) {
-    setStatus("La destination doit contenir des lettres ou des chiffres.", true);
+    setStatus(t("invalidDestination"), true);
     return;
   }
-  setStatus("Localisation de la destination…");
+  setStatus(t("searchingDestination"));
   try {
     const point = await geocode(query);
     await performSearch(point, point.name, false, point.place);
@@ -518,25 +881,34 @@ elements.form.addEventListener("submit", async event => {
 
 elements.nearby.addEventListener("click", () => {
   if (!navigator.geolocation) {
-    setStatus("La géolocalisation n'est pas disponible dans ce navigateur.", true);
+    setStatus(t("locationUnavailable"), true);
     return;
   }
-  setStatus("Demande d'accès à votre position…");
+  setStatus(t("locationPermission"));
   navigator.geolocation.getCurrentPosition(
     position => {
       const point = { lat: position.coords.latitude, lon: position.coords.longitude };
       if (!getCoordinates(point)) {
-        setStatus("La position reçue ne se trouve pas en Algérie. Vous pouvez lancer une recherche par destination.", true);
+        setStatus(t("outsideAlgeria"), true);
         return;
       }
       performSearch(point, "", true);
     },
-    error => setStatus(error.code === error.PERMISSION_DENIED ? "Accès à la position refusé. Vous pouvez toujours rechercher une destination." : "Position indisponible. Vérifiez les réglages GPS puis réessayez.", true),
+    error => setStatus(error.code === error.PERMISSION_DENIED ? t("locationDenied") : t("locationError"), true),
     { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 }
   );
 });
 
 document.querySelectorAll(".nav-item").forEach(button => button.addEventListener("click", () => selectView(button.dataset.view)));
+document.querySelector("#language-select").addEventListener("change", event => {
+  currentLanguage = ["fr", "ar", "en"].includes(event.target.value) ? event.target.value : "fr";
+  try {
+    localStorage.setItem(STORAGE.language, currentLanguage);
+  } catch {
+    setStatus(t("locationStorageError"), true);
+  }
+  applyLanguage();
+});
 document.querySelector("#map-toggle").addEventListener("click", () => selectView("map"));
 document.querySelector("#list-toggle").addEventListener("click", () => selectView("explore"));
 document.querySelector("#trip-notes").value = text(parseStored(STORAGE.notes, ""), 1200);
@@ -563,10 +935,12 @@ elements.install.addEventListener("click", async () => {
 });
 window.addEventListener("appinstalled", () => {
   elements.install.hidden = true;
-  setStatus("DZ TRAVEL a été ajoutée à votre écran d'accueil.");
+  setStatus(t("addedToHome"));
 });
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {
-    setStatus("Le mode installable n'est pas disponible sur cette adresse. Ouvrez le site en HTTPS.", true);
+    setStatus(t("installHttps"), true);
   }));
 }
+
+applyLanguage();
